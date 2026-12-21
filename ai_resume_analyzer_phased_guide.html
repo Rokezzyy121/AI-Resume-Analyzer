@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer — Phased Build Guide</title>
+<style>
+  :root {
+    --accent: #0f766e;
+    --accent-light: #e6f4f1;
+    --warn: #c2410c;
+    --bg: #f7faf9;
+    --text: #1f2a2a;
+    --code-bg: #0f1d1c;
+    --code-text: #d7ece9;
+    --border: #d3e3df;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { background:linear-gradient(135deg, var(--accent), #14b8a6); color:white; padding:48px 24px 36px; text-align:center; }
+  header h1 { margin:0 0 8px; font-size:2rem; }
+  header p { margin:0; opacity:.92; font-size:1.05rem; }
+  .container { max-width:880px; margin:0 auto; padding:32px 20px 80px; }
+  nav.toc { background:white; border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:-30px auto 40px; max-width:840px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+  nav.toc h2 { margin-top:0; font-size:1.1rem; color:var(--accent); }
+  nav.toc ol { padding-left:20px; margin-bottom:0; }
+  nav.toc a { color:var(--text); text-decoration:none; }
+  nav.toc a:hover { text-decoration:underline; color:var(--accent); }
+  section { background:white; border:1px solid var(--border); border-radius:10px; padding:28px 32px; margin-bottom:28px; }
+  h2 { color:var(--accent); border-bottom:2px solid var(--accent-light); padding-bottom:8px; font-size:1.4rem; }
+  h3 { color:#134e4a; margin-top:24px; font-size:1.05rem; }
+  .step-badge { display:inline-block; background:var(--accent); color:white; border-radius:6px; padding:2px 10px; font-size:.8rem; font-weight:600; margin-right:8px; }
+  pre { background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:8px; overflow-x:auto; font-size:.88rem; line-height:1.5; }
+  code { font-family:'Consolas','Monaco',monospace; }
+  p code, li code { background:#eaf3f1; color:#134e4a; padding:2px 6px; border-radius:4px; font-size:.9em; }
+  .callout { background:var(--accent-light); border-left:4px solid var(--accent); padding:12px 18px; border-radius:6px; margin:16px 0; }
+  .warn { background:#fdf0e8; border-left:4px solid var(--warn); padding:12px 18px; border-radius:6px; margin:16px 0; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:.92rem; }
+  th, td { border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--accent-light); color:#134e4a; }
+  .check li { list-style:none; position:relative; padding-left:22px; margin-bottom:6px; }
+  .check li::before { content:'☐'; position:absolute; left:0; color:var(--accent); }
+  footer { text-align:center; padding:24px; color:#777; font-size:.85rem; }
+  a.back-top { font-size:.8rem; float:right; color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📝 AI Resume Analyzer</h1>
+  <p>Upload a resume, paste a job description, and get a match score with clear next steps.</p>
+</header>
+
+<div class="container">
+
+<nav class="toc" id="top">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">Project Overview</a></li>
+    <li><a href="#summary">Phase Summary</a></li>
+    <li><a href="#phase1">Phase 1 — Planning &amp; Setup</a></li>
+    <li><a href="#phase2">Phase 2 — Resume Text Extraction</a></li>
+    <li><a href="#phase3">Phase 3 — AI Analysis Engine</a></li>
+    <li><a href="#phase4">Phase 4 — Database</a></li>
+    <li><a href="#phase5">Phase 5 — Web Interface</a></li>
+    <li><a href="#phase6">Phase 6 — History &amp; SQL Analytics</a></li>
+    <li><a href="#phase7">Phase 7 — Testing &amp; Error Handling</a></li>
+    <li><a href="#phase8">Phase 8 — Deployment &amp; Portfolio</a></li>
+    <li><a href="#resources">Resources</a></li>
+  </ol>
+</nav>
+
+<section id="overview">
+  <h2>1. Project Overview</h2>
+  <p><strong>The problem:</strong> Job seekers send the same resume to every posting and don't know which skills each employer is looking for.</p>
+  <p><strong>The solution:</strong> The app reads a PDF resume, compares it with a job description using an LLM, and returns a match score, matched and missing skills, and specific edits. Each analysis is saved so the user can revisit it.</p>
+  <div class="callout"><strong>Assumptions:</strong> solo build over about 10 days, using Python, Flask, SQLite, pdfplumber, and an LLM API. If you want a different stack or timeline, tell me and I'll update the guide.</div>
+</section>
+
+<section id="summary">
+  <h2>2. Phase Summary</h2>
+  <p>Each phase ends with a working piece you can test before moving on.</p>
+  <table>
+    <tr><th>Phase</th><th>Focus</th><th>Days</th><th>Done when</th></tr>
+    <tr><td>1. Planning &amp; Setup</td><td>Scope, environment, API key</td><td>1</td><td>Libraries import without errors</td></tr>
+    <tr><td>2. Resume Text Extraction</td><td>PDF to clean text</td><td>2</td><td>Three sample resumes give readable text</td></tr>
+    <tr><td>3. AI Analysis Engine</td><td>Prompt, JSON output, validation</td><td>3–4</td><td>Analysis returns a valid, cleaned result</td></tr>
+    <tr><td>4. Database</td><td>Tables and save functions</td><td>5</td><td>A saved analysis reads back correctly</td></tr>
+    <tr><td>5. Web Interface</td><td>Upload, result, and routes</td><td>6</td><td>A full upload works in the browser</td></tr>
+    <tr><td>6. History &amp; SQL Analytics</td><td>Queries and history page</td><td>7</td><td>The history page shows real data</td></tr>
+    <tr><td>7. Testing &amp; Error Handling</td><td>Failure cases and messages</td><td>8</td><td>Every test case gives a clear result</td></tr>
+    <tr><td>8. Deployment &amp; Portfolio</td><td>Live app and README</td><td>9–10</td><td>A public link works with a real resume</td></tr>
+  </table>
+</section>
+
+<section id="phase1">
+  <h2>3. Phase 1 — Planning &amp; Setup <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 1 · Day 1</span> Define exactly what the app does, then set up an environment where every later phase can run.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Write a one-page scope: upload a PDF, paste a job description, get a score, see matched and missing skills, get edit suggestions, and save the history.</li>
+    <li>Create the project folder and a virtual environment.</li>
+    <li>Install Flask, pdfplumber, python-dotenv, openai, and pytest.</li>
+    <li>Add your API key to a <code>.env</code> file and add <code>.env</code> to <code>.gitignore</code>.</li>
+    <li>Collect test data: three resumes (a text PDF, a two-column PDF, a scanned PDF) and two job descriptions.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>pip install flask pdfplumber python-dotenv openai pytest
+
+# .env
+OPENAI_API_KEY=your-key-here</code></pre>
+  <div class="warn"><strong>Watch out:</strong> Keep the API key out of your code and out of Git. If you ever push it by mistake, revoke it on the provider's site and create a new one.</div>
+  <div class="callout"><strong>Done when:</strong> <code>python -c "import flask, pdfplumber, openai"</code> runs without errors.</div>
+</section>
+
+<section id="phase2">
+  <h2>4. Phase 2 — Resume Text Extraction <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 2 · Day 2</span> Turn an uploaded PDF into plain text. The AI can only analyze what this step produces, so it has to be clean.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Open the uploaded file with pdfplumber.</li>
+    <li>Join the text from every page in order.</li>
+    <li>Reject files with almost no text, since they're probably scanned images.</li>
+    <li>Test on all three sample resumes and read the output yourself.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>import pdfplumber
+
+def extract_text(file_stream):
+    with pdfplumber.open(file_stream) as pdf:
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+    if len(text.strip()) &lt; 200:
+        raise ValueError("No readable text found. The PDF may be scanned.")
+    return text.strip()</code></pre>
+  <div class="warn"><strong>Watch out:</strong> Two-column resume templates can mix sidebar text into the main text, so a sentence may be broken in the middle. Read the output for your two-column sample before you go on. Scanned PDFs have no text layer and need OCR, which you can add later as an upgrade.</div>
+  <div class="callout"><strong>Done when:</strong> The text PDF gives readable output, and the scanned PDF gives the clear "no readable text" error.</div>
+</section>
+
+<section id="phase3">
+  <h2>5. Phase 3 — AI Analysis Engine <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 3 · Days 3–4</span> Send the resume and job description to the model, ask for structured output, and check the result before the rest of the app uses it.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Write a prompt that asks for a JSON object with fixed keys: score, job title, matched skills, missing skills, and suggestions.</li>
+    <li>Call the model in JSON mode with temperature 0.</li>
+    <li>Clamp the score to 0–100 and clean the lists.</li>
+    <li>Retry once if the output can't be parsed, then raise an error.</li>
+    <li>Cut long inputs to a fixed length so requests stay within limits.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>PROMPT = """Compare the resume with the job description.
+Return ONLY a JSON object with keys: match_score (0-100), job_title,
+matched_skills, missing_skills, suggestions (3 to 6 specific edits).
+
+JOB DESCRIPTION:
+{job}
+
+RESUME:
+{resume}"""
+
+response = client.chat.completions.create(
+    model=MODEL_NAME,
+    messages=[{"role": "user", "content": PROMPT.format(job=job[:6000], resume=resume[:8000])}],
+    response_format={"type": "json_object"},
+    temperature=0,
+)
+data = json.loads(response.choices[0].message.content)
+data["match_score"] = max(0, min(100, int(data["match_score"])))</code></pre>
+  <div class="warn"><strong>Watch out:</strong> The model can claim a skill the resume doesn't mention. Keep a matched skill only if it appears in the resume text. Also, the resume is personal data, so never print or log <code>resume</code>.</div>
+  <div class="callout"><strong>Done when:</strong> A test call returns a result that passes validation, and a unit test confirms out-of-range scores get clamped.</div>
+</section>
+
+<section id="phase4">
+  <h2>6. Phase 4 — Database <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 4 · Day 5</span> Store every analysis so the user can come back to it. Use two tables so skill gaps can be queried on their own later.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Create <code>analyses</code> with one row per run and <code>skill_gaps</code> with one row per missing skill.</li>
+    <li>Turn on foreign keys for each connection.</li>
+    <li>Write a function that saves an analysis and its skill gaps in one transaction.</li>
+    <li>Save one test analysis and read it back in the SQLite shell.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>CREATE TABLE IF NOT EXISTS analyses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT DEFAULT (datetime('now')),
+    resume_name TEXT NOT NULL,
+    match_score INTEGER CHECK (match_score BETWEEN 0 AND 100),
+    feedback_json TEXT
+);
+
+CREATE TABLE IF NOT EXISTS skill_gaps (
+    analysis_id INTEGER REFERENCES analyses(id) ON DELETE CASCADE,
+    skill TEXT NOT NULL
+);
+
+def save_analysis(resume_name, result):
+    db = get_db()
+    cur = db.execute(
+        "INSERT INTO analyses (resume_name, match_score, feedback_json) VALUES (?, ?, ?)",
+        (resume_name, result["match_score"], json.dumps(result)),
+    )
+    db.executemany(
+        "INSERT INTO skill_gaps (analysis_id, skill) VALUES (?, ?)",
+        [(cur.lastrowid, s) for s in result["missing_skills"]],
+    )
+    db.commit()
+    return cur.lastrowid</code></pre>
+  <div class="warn"><strong>Watch out:</strong> SQLite ignores foreign keys unless <code>PRAGMA foreign_keys = ON</code> runs on every connection. Without it, deleting an analysis leaves its skill gaps behind. Also, <code>datetime('now')</code> stores UTC.</div>
+  <div class="callout"><strong>Done when:</strong> A saved analysis comes back with the same score and skills, and deleting it also removes its skill gaps.</div>
+</section>
+
+<section id="phase5">
+  <h2>7. Phase 5 — Web Interface <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 5 · Day 6</span> Connect the pipeline to pages a user can actually use: an upload form, a route that runs the analysis, and a result page.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Build the upload page with a form that uses <code>enctype="multipart/form-data"</code>.</li>
+    <li>Write the POST route: check the file and job description, run extraction and analysis, save, and redirect.</li>
+    <li>Write the GET route that shows one analysis by its ID and returns a 404 if it doesn't exist.</li>
+    <li>Build the result page: score, matched skills, missing skills, and suggestions.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>@app.post("/analyze")
+def analyze_resume():
+    file = request.files.get("resume")
+    if not file or not file.filename.lower().endswith(".pdf"):
+        flash("Please upload a PDF resume.")
+        return redirect(url_for("index"))
+
+    resume_text = extract_text(file.stream)
+    result = analyze(resume_text, request.form["job_description"])
+    analysis_id = save_analysis(file.filename, result)
+    return redirect(url_for("show_result", analysis_id=analysis_id))</code></pre>
+  <div class="warn"><strong>Watch out:</strong> <code>flash()</code> messages need a <code>secret_key</code>. Flask also rejects uploads over <code>MAX_CONTENT_LENGTH</code> with a 413 error, so set a limit you're comfortable with and test it. In templates, Jinja escapes AI output automatically, so never add the <code>|safe</code> filter to it.</div>
+  <div class="callout"><strong>Done when:</strong> You can upload a resume in the browser, see the score on the result page, and reopen the same result from its URL.</div>
+</section>
+
+<section id="phase6">
+  <h2>8. Phase 6 — History &amp; SQL Analytics <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 6 · Day 7</span> Build a history page that uses SQL to answer useful questions, not just list rows.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Write a query for the most frequently missing skills.</li>
+    <li>Write a query for recent analyses, newest first.</li>
+    <li>Show both on the history page with a link to each result.</li>
+    <li>Optional: use <code>LAG()</code> to show how each revision changed the score.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>SELECT skill, COUNT(*) AS times_missing
+FROM skill_gaps
+GROUP BY skill
+ORDER BY times_missing DESC
+LIMIT 10;</code></pre>
+  <div class="warn"><strong>Watch out:</strong> <code>LAG()</code> needs SQLite 3.25 or newer. Check with <code>python -c "import sqlite3; print(sqlite3.sqlite_version)"</code>. If you group by file name, two different versions with the same name get mixed together, so ask users to name their files clearly.</div>
+  <div class="callout"><strong>Done when:</strong> After three or more analyses, the history page shows the top missing skills and a list of past runs.</div>
+</section>
+
+<section id="phase7">
+  <h2>9. Phase 7 — Testing &amp; Error Handling <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 7 · Day 8</span> Break the app on purpose. Every failure should give the user a clear message and leave no half-saved data.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Test a scanned PDF, a non-PDF file, a very short job description, an oversized file, and an invalid API key.</li>
+    <li>Give each failure its own friendly message.</li>
+    <li>Log errors with <code>app.logger.exception</code>, but never include resume text in the log.</li>
+    <li>Write pytest tests for the validation function and the missing-skill check.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>try:
+    resume_text = extract_text(file.stream)
+    result = analyze(resume_text, job)
+except ValueError as err:
+    flash(str(err))
+    return redirect(url_for("index"))
+except Exception:
+    app.logger.exception("Analysis failed")
+    flash("Analysis failed. Please try again.")
+    return redirect(url_for("index"))</code></pre>
+  <div class="warn"><strong>Watch out:</strong> Catch the save step with the analysis step, so a failure in the middle doesn't leave an analysis row without its skill gaps. Wrap both in one transaction, and roll back on error.</div>
+  <div class="callout"><strong>Done when:</strong> Every failure case in the checklist gives a clear message, and <code>pytest</code> passes.</div>
+</section>
+
+<section id="phase8">
+  <h2>10. Phase 8 — Deployment &amp; Portfolio <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="step-badge">Phase 8 · Days 9–10</span> Put the app online and package it so a recruiter can understand it in two minutes.</p>
+  <h3>Tasks</h3>
+  <ul class="check">
+    <li>Replace the development secret key with an environment variable.</li>
+    <li>Add gunicorn to the requirements and use it as the start command.</li>
+    <li>Set the API key in the host's environment settings, not in the repository.</li>
+    <li>Deploy to a host such as Render or PythonAnywhere, and test the live URL with a real resume.</li>
+    <li>Write a README with the purpose, screenshots, setup steps, and an architecture diagram.</li>
+    <li>Record a 60-second demo and add it to your portfolio.</li>
+  </ul>
+  <h3>Key code</h3>
+  <pre><code>import os
+app.secret_key = os.environ["SECRET_KEY"]
+
+# Start command on the host
+gunicorn app:app</code></pre>
+  <div class="warn"><strong>Watch out:</strong> Hosts without persistent storage can reset the SQLite file on each deploy, so your history disappears. Use a host with a persistent disk, or move to PostgreSQL. Free tiers can also sleep, so the first request after a pause may be slow. Mention that in your README.</div>
+  <div class="callout"><strong>Done when:</strong> A friend can open the public link, upload their own resume, and see a result, and the README explains how to run the project locally.</div>
+</section>
+
+<section id="resources">
+  <h2>11. Resources &amp; Next Steps</h2>
+  <ul>
+    <li><strong>Docs:</strong> Flask (flask.palletsprojects.com), pdfplumber (github.com/jsvine/pdfplumber), SQLite window functions (sqlite.org/windowfunctions.html), OpenAI API (platform.openai.com/docs)</li>
+    <li><strong>Upgrades once the core works:</strong> OCR for scanned resumes, user accounts, export of suggested edits to a revised PDF, and PostgreSQL with a dashboard.</li>
+  </ul>
+  <div class="callout"><strong>Portfolio tip:</strong> Put your most useful SQL query in the README with one sentence on what it answers. Recruiters who read SQL look for that first.</div>
+</section>
+
+</div>
+
+<footer>AI Resume Analyzer — Phased Build Guide</footer>
+
+</body>
+</html>
