@@ -1,0 +1,60 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "skill_gaps" %}
+
+{% block title %}Skill Gap Analysis{% endblock %}
+{% block page_title %}Candidate Skill Gap Auditing & Market Demand{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Unique High-Priority Gaps</div>
+    <div class="kpi-value" style="color: var(--rose-600);">{{ high_priority_gaps|length }}</div>
+    <div class="kpi-sub">Mandatory prerequisites missing</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Gaps Tracked</div>
+    <div class="kpi-value">{{ total_gaps|length }}</div>
+    <div class="kpi-sub">Across all candidate pools</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Top Frequently Missing Skills Across Candidate Pool</h2>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if total_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill Name</th>
+              <th>Category</th>
+              <th>Missing Frequency</th>
+              <th>Talent Deficit Assessment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in total_gaps %}
+              <tr>
+                <td><strong>{{ g.skill_name }}</strong></td>
+                <td><span style="font-size: 0.82rem; color: var(--slate-600);">{{ g.category }}</span></td>
+                <td>
+                  <span class="badge badge-high">{{ g.frequency }} applicant(s) missing</span>
+                </td>
+                <td style="font-size: 0.85rem; color: var(--slate-600);">
+                  Consider tailoring job requirement phrasing or offering upskilling roadmaps.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 48px; text-align: center; color: var(--slate-500);">
+        No skill gaps logged in the database yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "roadmap" %}
+
+{% block title %}Learning Roadmap{% endblock %}
+{% block page_title %}Personalized Skill Improvement Roadmap{% endblock %}
+
+{% block content %}
+{% if roadmap and roadmap.weekly_roadmap %}
+  <div class="stats-grid stats-grid-3">
+    <div class="stat-card">
+      <div class="stat-label">Total Estimated Duration</div>
+      <div class="stat-value" style="color: var(--accent-candidate-ink);">{{ roadmap.total_estimated_weeks }} wks</div>
+      <div class="stat-meta">Personalized milestone pacing</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mandatory High Gaps</div>
+      <div class="stat-value" style="color: var(--status-negative-ink);">{{ roadmap.priority_summary.high_priority_count }}</div>
+      <div class="stat-meta">Priority 1 learning targets</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Practical Projects</div>
+      <div class="stat-value">{{ roadmap.learning_plan|length }}</div>
+      <div class="stat-meta">Portfolio evidence deliverables</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Structured Weekly Schedule for {{ roadmap.job_title }}</h2>
+      <span class="badge badge-low">Prioritized Order</span>
+    </div>
+    <div class="card-body">
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for week in roadmap.weekly_roadmap %}
+          <div class="week-item">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="badge mono tabular" style="background: var(--accent-candidate); color: var(--accent-candidate-fg);">
+                  Week {{ week.week }}
+                </span>
+                <h3 style="font-size: 1rem; font-weight: 500;">{{ week.theme }}</h3>
+              </div>
+              <span class="badge {% if week.priority == 'High' %}badge-high{% elif week.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                {{ week.priority }} Priority
+              </span>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px;">Key milestones</div>
+              <ul class="steps-list" style="list-style: disc;">
+                {% for m in week.milestones %}
+                  <li>{{ m }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="project-callout" style="margin-bottom: 0;">
+              <span style="font-weight: 500; font-size: 0.8125rem;">Expected deliverable:</span>
+              <span style="font-size: 0.8125rem; color: var(--text-secondary);">{{ week.deliverable }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Detailed Skill Plans &amp; Learning Resources</h2>
+    </div>
+    <div class="card-body">
+      <div class="card-grid-auto">
+        {% for plan in roadmap.learning_plan %}
+          <div class="week-item" style="background: var(--bg-surface);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
+              <div>
+                <h3 style="font-size: 1.0625rem; font-weight: 500; margin-bottom: 2px;">{{ plan.skill }}</h3>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">{{ plan.category }} &middot; {{ plan.estimated_duration }}</span>
+              </div>
+              <span class="badge {% if plan.priority == 'High' %}badge-high{% elif plan.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                {{ plan.priority }}
+              </span>
+            </div>
+
+            <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 10px;">
+              <strong style="font-weight: 500; color: var(--text-primary);">Topics:</strong> {{ plan.topics_to_study|join(', ') }}
+            </div>
+
+            <div class="project-callout">
+              <div style="font-size: 0.75rem; color: var(--accent-candidate-ink); font-weight: 500; margin-bottom: 2px;">Portfolio project recommendation</div>
+              <div style="font-weight: 500; font-size: 0.875rem; margin-bottom: 4px;">{{ plan.project_suggestion.title }}</div>
+              <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 6px;">{{ plan.project_suggestion.description }}</p>
+              <div style="font-size: 0.75rem; color: var(--text-primary);"><strong>Deliverable:</strong> {{ plan.project_suggestion.deliverable }}</div>
+            </div>
+
+            <div style="font-size: 0.8125rem; margin-bottom: 12px;">
+              <strong style="font-weight: 500;">Free resources:</strong>
+              <ul class="steps-list" style="margin-top: 4px;">
+                {% for res in plan.recommended_resources %}
+                  <li>
+                    <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-candidate-ink); text-decoration: underline;">
+                      {{ res.name }}
+                    </a>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">({{ res.type }})</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div style="font-size: 0.8125rem; color: var(--text-secondary); border-top: 1px solid var(--border-hairline); padding-top: 10px;">
+              <strong style="font-weight: 500; color: var(--text-primary);">Resume impact tip:</strong> {{ plan.resume_guidance }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-mark">{{ icon('map', 'icon icon-lg') }}</div>
+      <div class="empty-state-title">No learning roadmap active yet</div>
+      <p class="empty-state-desc">Analyze your resume against a target role to generate a structured weekly roadmap.</p>
+      <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate">
+        <span>Analyze a Resume</span>
+        {{ icon('arrow-right') }}
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "candidates" %}
+
+{% block title %}Candidate Management{% endblock %}
+{% block page_title %}Candidate Pool & Evaluation Directory{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">All Evaluated Candidates ({{ candidates|length }})</h2>
+      <p class="card-subtitle">Search, review, or remove candidate screening evaluations.</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <div class="search-input-wrap">
+        {{ icon('search') }}
+        <input type="text" id="tableSearch" class="form-control" placeholder="Search" style="width: 220px;" aria-label="Search candidates">
+      </div>
+      <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary btn-sm">New Evaluation</a>
+    </div>
+  </div>
+
+  <div class="card-body card-body-flush">
+    {% if candidates %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Candidate Name</th>
+              <th>Target Job Title</th>
+              <th>Match Score</th>
+              <th>Evaluated At (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in candidates %}
+              <tr>
+                <td class="mono tabular" style="color: var(--text-muted);">#{{ c.id }}</td>
+                <td>
+                  <div style="font-weight: 500;">{{ c.candidate_name or "Anonymous Candidate" }}</div>
+                  <div class="mono" style="font-size: 0.75rem; color: var(--text-muted);">{{ c.resume_name }}</div>
+                </td>
+                <td>{{ c.job_title }}</td>
+                <td>
+                  <span class="score-pill {{ c.match_score | score_pill_class }}">{{ c.match_score }}%</span>
+                </td>
+                <td class="mono tabular" style="font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap;">{{ c.created_at[:16]|replace('T', ' ') }} UTC</td>
+                <td>
+                  <div style="display: flex; gap: 8px;">
+                    <a href="{{ url_for('hr_candidate_detail', analysis_id=c.id) }}" class="btn btn-secondary btn-sm">Review</a>
+                    <form action="{{ url_for('hr_candidate_delete', analysis_id=c.id) }}" method="POST" class="delete-form" style="display: inline;">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('users', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No candidate records found</div>
+        <p class="empty-state-desc">Evaluated candidate resumes will appear in this directory.</p>
+        <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary">
+          <span>Evaluate a Candidate Resume</span>
+          {{ icon('arrow-right') }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

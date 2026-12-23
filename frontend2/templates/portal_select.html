@@ -1,0 +1,163 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer — Dual Portal Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ai_resume_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <div class="gateway-shell content-enter">
+    <header class="gateway-topbar">
+      <a href="{{ url_for('home') }}" class="brand-link">
+        <span class="brand-mark">{{ icon('brand') }}</span>
+        <span>AI Resume Analyzer</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="meta-tag">
+          <span class="workspace-dot" style="background: var(--status-positive);"></span>
+          <span>Online &amp; Running &middot; {{ db_backend_label or 'Supabase PostgreSQL Persistence' }}</span>
+        </div>
+        <button type="button" class="sidebar-toggle-btn theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle theme">
+          <span class="theme-icon icon-moon" aria-hidden="true">{{ icon('moon') }}</span>
+          <span class="theme-icon icon-sun" aria-hidden="true">{{ icon('sun') }}</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="gateway-hero">
+        <div>
+          <h1 class="gateway-headline">Evidence-based resume screening and skill-gap roadmaps</h1>
+          <p class="gateway-subhead">
+            Evaluate PDF resumes against job descriptions with verified skill matching, pipeline thresholds, and structured weekly upskilling plans.
+          </p>
+          <div class="gateway-actions">
+            <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary btn-lg">
+              <span>Enter HR Recruitment Portal</span>
+              {{ icon('arrow-right') }}
+            </a>
+            <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-secondary btn-lg">
+              <span>Enter Candidate Portal</span>
+              {{ icon('arrow-right') }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Coded Product Moment: Sample Assessment Dossier -->
+        <aside class="dossier-preview" aria-label="Sample ATS assessment dossier preview">
+          <div class="dossier-preview-head">
+            <div>
+              <div class="dossier-kicker">Sample Dossier #REC-104</div>
+              <div style="font-weight: 500; font-size: 0.9375rem;">Senior Backend Engineer</div>
+            </div>
+            <span class="score-pill score-high">86%</span>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">
+              <span>ATS requirement rubric</span>
+              <span class="mono tabular">5 / 6 demonstrated</span>
+            </div>
+            <div class="rubric-bar-track">
+              <div class="rubric-bar-fill" style="width: 86%; background: var(--status-positive);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="dossier-preview-row">
+              <span>Python &amp; Flask</span>
+              <span class="badge badge-demonstrated">Demonstrated</span>
+            </div>
+            <div class="dossier-preview-row">
+              <span>PostgreSQL &amp; SQL</span>
+              <span class="badge badge-demonstrated">Demonstrated</span>
+            </div>
+            <div class="dossier-preview-row">
+              <span>Docker</span>
+              <span class="badge badge-demonstrated">Demonstrated</span>
+            </div>
+            <div class="dossier-preview-row">
+              <span>Kubernetes</span>
+              <span class="badge badge-high">High priority gap</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="portal-grid">
+        <article class="portal-card">
+          <div>
+            <div class="portal-card-head">
+              <span class="portal-icon-box" style="color: var(--accent-hr-ink);">{{ icon('briefcase', 'icon icon-lg') }}</span>
+              <div>
+                <h2 class="portal-title">HR Recruitment Portal</h2>
+                <div class="card-subtitle">Corporate screening &amp; talent analytics</div>
+              </div>
+            </div>
+            <p class="portal-desc">
+              Run standardized ATS evaluations, audit mandatory skill deficits across applicants, and compare candidates side by side.
+            </p>
+            <ul class="feature-list">
+              <li>{{ icon('check') }}<span>In-memory PDF extraction and verified skill matching</span></li>
+              <li>{{ icon('check') }}<span>Evidence-backed mandatory and preferred skill gaps</span></li>
+              <li>{{ icon('check') }}<span>Side-by-side candidate benchmarking</span></li>
+              <li>{{ icon('check') }}<span>SQL pipeline thresholds and aggregate deficit reports</span></li>
+            </ul>
+          </div>
+          <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary btn-block">
+            <span>Open HR Recruitment Portal</span>
+            {{ icon('arrow-right') }}
+          </a>
+        </article>
+
+        <article class="portal-card">
+          <div>
+            <div class="portal-card-head">
+              <span class="portal-icon-box" style="color: var(--accent-candidate-ink);">{{ icon('target', 'icon icon-lg') }}</span>
+              <div>
+                <h2 class="portal-title">Candidate Career Portal</h2>
+                <div class="card-subtitle">Gap analysis &amp; upskilling roadmaps</div>
+              </div>
+            </div>
+            <p class="portal-desc">
+              Benchmark your resume against target roles, generate weekly project roadmaps, and verify score gains after revisions.
+            </p>
+            <ul class="feature-list">
+              <li>{{ icon('check') }}<span>ATS match score and resume edit recommendations</span></li>
+              <li>{{ icon('check') }}<span>Prioritized missing skills with curated learning links</span></li>
+              <li>{{ icon('check') }}<span>Milestone tracking with project evidence logging</span></li>
+              <li>{{ icon('check') }}<span>Re-evaluation score delta comparison</span></li>
+            </ul>
+          </div>
+          <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-candidate btn-block">
+            <span>Open Candidate Portal</span>
+            {{ icon('arrow-right') }}
+          </a>
+        </article>
+      </section>
+    </main>
+
+    <footer class="gateway-footer">
+      <span>AI Resume Analyzer &middot; Dual-Portal Architecture</span>
+      <span class="mono">
+        {{ db_backend_label or 'Supabase PostgreSQL Persistence' }}{% if public_demo_mode %} &middot; Public Demo Mode (Synthetic Data Only){% endif %}
+      </span>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='js/frontend2.js') }}"></script>
+</body>
+</html>

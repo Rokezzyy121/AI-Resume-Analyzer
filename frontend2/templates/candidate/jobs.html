@@ -1,0 +1,69 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "jobs" %}
+
+{% block title %}Target Job Matching{% endblock %}
+{% block page_title %}Target Job Matching{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Available Positions &amp; Match Estimates</h2>
+      <p class="card-subtitle">Explore active positions and benchmark your skills against role averages.</p>
+    </div>
+    <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate btn-sm">
+      {{ icon('upload') }}
+      <span>Analyze Against New Job</span>
+    </a>
+  </div>
+</div>
+
+{% if active_jobs %}
+  <div class="split-grid-1-1">
+    {% for job in active_jobs %}
+      <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px;">
+            <h3 style="font-size: 1.0625rem; font-weight: 500;">{{ job.title }}</h3>
+            <span class="badge badge-low mono tabular">{{ job.candidate_count }} analyses</span>
+          </div>
+          <div class="mono tabular" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">
+            Latest evaluation: {{ job.latest_created[:10] }}
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8125rem; margin-bottom: 6px;">
+              <span style="color: var(--text-secondary);">Average Applicant Score</span>
+              <span class="mono tabular" style="font-weight: 500; color: var(--accent-candidate-ink);">{{ job.avg_score }}%</span>
+            </div>
+            <div class="rubric-bar-track">
+              <div class="rubric-bar-fill" style="width: {{ job.avg_score }}%;"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border-hairline);">
+            <span class="mono tabular" style="font-size: 0.75rem; color: var(--text-muted);">Benchmark: {{ job.avg_score }}%</span>
+            <a href="{{ url_for('candidate_analyze') }}?job_title={{ job.title|urlencode }}" class="btn btn-secondary btn-sm">
+              <span>Target This Role</span>
+              {{ icon('arrow-right') }}
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-mark">{{ icon('briefcase', 'icon icon-lg') }}</div>
+      <div class="empty-state-title">No active job positions yet</div>
+      <p class="empty-state-desc">Positions appear here with score benchmarks after resumes are evaluated.</p>
+      <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate">
+        <span>Analyze Your Resume First</span>
+        {{ icon('arrow-right') }}
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

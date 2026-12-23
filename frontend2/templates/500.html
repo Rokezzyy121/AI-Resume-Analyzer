@@ -1,0 +1,29 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Error — AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body>
+  <div class="error-shell">
+    <main class="error-card">
+      <div class="empty-state-mark" style="margin: 0 auto 16px;">{{ icon('settings', 'icon icon-xl') }}</div>
+      <div class="error-code">Error 500</div>
+      <h1 class="error-title">Service Temporarily Unavailable</h1>
+      <p class="error-desc">
+        An unexpected error occurred while processing your request. The event has been logged for review.
+      </p>
+      <a href="{{ url_for('home') }}" class="btn btn-secondary">
+        {{ icon('arrow-left') }}
+        <span>Return Home</span>
+      </a>
+    </main>
+  </div>
+</body>
+</html>

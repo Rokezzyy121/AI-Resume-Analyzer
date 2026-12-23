@@ -1,0 +1,56 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "reports" %}
+
+{% block title %}Candidate Reports{% endblock %}
+{% block page_title %}Recruiter Candidate Dossiers & Screening Reports{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Screening Dossiers</h2>
+      <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 2px;">Export and view structured candidate screening dossiers.</p>
+    </div>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if candidates %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Dossier ID</th>
+              <th>Candidate Name</th>
+              <th>Position</th>
+              <th>Fit Score</th>
+              <th>Date (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in candidates %}
+              <tr>
+                <td>#REC-{{ c.id }}</td>
+                <td><strong>{{ c.candidate_name or "Anonymous Candidate" }}</strong></td>
+                <td>{{ c.job_title }}</td>
+                <td>
+                  <span class="score-pill {{ c.match_score | score_pill_class }}">
+                    {{ c.match_score }}%
+                  </span>
+                </td>
+                <td style="font-size: 0.85rem; color: var(--slate-500);">{{ c.created_at }} UTC</td>
+                <td>
+                  <a href="{{ url_for('hr_candidate_detail', analysis_id=c.id) }}" class="btn btn-secondary btn-sm">Full Dossier</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 40px; text-align: center; color: var(--slate-500);">
+        No candidate reports currently available.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

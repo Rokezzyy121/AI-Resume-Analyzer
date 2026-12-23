@@ -1,0 +1,97 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "skill_gaps" %}
+
+{% block title %}Skill Gap Report{% endblock %}
+{% block page_title %}My Skill Gap Report & Priorities{% endblock %}
+
+{% block content %}
+{% if latest_analysis and latest_analysis.skill_gaps %}
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-left: 4px solid var(--rose-600);">
+      <div class="kpi-label">High Priority Gaps</div>
+      <div class="kpi-value" style="color: var(--rose-600);">
+        {% set high_count = [] %}
+        {% for g in latest_analysis.skill_gaps if g.priority == 'High' %}{% set _ = high_count.append(1) %}{% endfor %}
+        {{ high_count|length }}
+      </div>
+      <div class="kpi-sub">Mandatory requirements missing</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--amber-600);">
+      <div class="kpi-label">Medium Priority Gaps</div>
+      <div class="kpi-value" style="color: var(--amber-600);">
+        {% set med_count = [] %}
+        {% for g in latest_analysis.skill_gaps if g.priority == 'Medium' %}{% set _ = med_count.append(1) %}{% endfor %}
+        {{ med_count|length }}
+      </div>
+      <div class="kpi-sub">Preferred skill requirements</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--blue-600);">
+      <div class="kpi-label">Low Priority Gaps</div>
+      <div class="kpi-value" style="color: var(--blue-600);">
+        {% set low_count = [] %}
+        {% for g in latest_analysis.skill_gaps if g.priority == 'Low' %}{% set _ = low_count.append(1) %}{% endfor %}
+        {{ low_count|length }}
+      </div>
+      <div class="kpi-sub">Optional / competitive advantage</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Skill Gap Action Plan for {{ latest_analysis.job_title }}</h2>
+      <a href="{{ url_for('candidate_roadmap') }}" class="btn btn-candidate btn-sm">View Weekly Roadmap &rarr;</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Current Status</th>
+              <th>Target Job Requirement</th>
+              <th>Actionable Bridge Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gap in latest_analysis.skill_gaps %}
+              <tr>
+                <td><strong>{{ gap.skill_name }}</strong></td>
+                <td><span style="font-size: 0.82rem; color: var(--slate-600);">{{ gap.category }}</span></td>
+                <td>
+                  {% if gap.priority == 'High' %}
+                    <span class="badge badge-high">HIGH</span>
+                  {% elif gap.priority == 'Medium' %}
+                    <span class="badge badge-medium">MEDIUM</span>
+                  {% else %}
+                    <span class="badge badge-low">LOW</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if gap.status == 'Mentioned' %}
+                    <span class="badge badge-mentioned">Mentioned</span>
+                  {% else %}
+                    <span class="badge badge-not-demonstrated">Not Demonstrated</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.85rem; color: var(--slate-600); max-width: 220px;">
+                  {{ gap.job_requirement or "Required by employer" }}
+                </td>
+                <td style="font-size: 0.88rem; color: var(--navy-900); max-width: 280px;">
+                  {{ gap.recommendation }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card" style="padding: 48px; text-align: center; color: var(--slate-500);">
+    <p>No skill gaps identified yet or no resume analyzed.</p>
+    <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate" style="margin-top: 14px;">Analyze a Resume Now &rarr;</a>
+  </div>
+{% endif %}
+{% endblock %}

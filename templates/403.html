@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Denied — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="portal-select-container">
+    <div class="card" style="max-width: 560px; margin: 60px auto; text-align: center; padding: 48px 24px;">
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">🚫</div>
+      <h1 style="font-size: 1.8rem; color: var(--navy-950); margin-bottom: 8px;">Access Denied (403)</h1>
+      <p style="color: var(--slate-600); margin-bottom: 24px; font-size: 0.95rem; line-height: 1.6;">
+        You do not have permission to view or manage this resource. Your current account role does not permit access to this section, or you attempted to view records belonging to another candidate.
+      </p>
+
+      <div style="margin-bottom: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary">Go to HR Dashboard</a>
+        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-candidate">Go to Candidate Dashboard</a>
+      </div>
+
+      <div>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm">Select Portal Gateway</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

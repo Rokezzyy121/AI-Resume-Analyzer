@@ -1,0 +1,166 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Candidate Dashboard{% endblock %}
+{% block page_title %}Career Advancement & Skill Progress{% endblock %}
+
+{% block content %}
+{% if latest_analysis %}
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Latest Match Score</div>
+      <div class="stat-value" style="color: {{ latest_analysis.match_score | score_color }};">
+        {{ latest_analysis.match_score }}%
+      </div>
+      <div class="stat-meta">{{ latest_analysis.job_title }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Demonstrated Skills</div>
+      <div class="stat-value" style="color: var(--status-positive-ink);">{{ latest_analysis.matched_skills|length }}</div>
+      <div class="stat-meta">Verified in your resume</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Missing Skill Gaps</div>
+      <div class="stat-value" style="color: var(--status-negative-ink);">{{ latest_analysis.skill_gaps|length }}</div>
+      <div class="stat-meta">Prioritized targets</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Analyses Saved</div>
+      <div class="stat-value">{{ all_analyses|length }}</div>
+      <div class="stat-meta">Evaluations in history</div>
+    </div>
+  </div>
+
+  <div class="split-grid-2-1">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Latest Target Evaluation: {{ latest_analysis.job_title }}</h2>
+          <div class="card-subtitle mono">{{ latest_analysis.resume_name }} &middot; {{ latest_analysis.created_at[:16]|replace('T', ' ') }} UTC</div>
+        </div>
+        <a href="{{ url_for('candidate_analysis_detail', analysis_id=latest_analysis.id) }}" class="btn btn-candidate btn-sm">
+          <span>Full Report</span>
+          {{ icon('arrow-right') }}
+        </a>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">
+            <span>ATS Match Rubric</span>
+            <span class="mono tabular">{{ latest_analysis.match_score }}%</span>
+          </div>
+          <div class="rubric-bar-track">
+            <div class="rubric-bar-fill" style="width: {{ latest_analysis.match_score }}%; background: {{ latest_analysis.match_score | score_color }};"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 6px;">Executive Assessment</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">{{ latest_analysis.overall_summary }}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px;">Verified Demonstrated Skills</h3>
+          <div class="skill-tags">
+            {% for s in latest_analysis.matched_skills %}
+              <span class="badge badge-demonstrated">
+                {{ icon('check') }}
+                <span>{{ s }}</span>
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted); font-size: 0.875rem;">No matching skills demonstrated.</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px;">Recommended Next Steps</h3>
+          <ol class="steps-list">
+            {% for sug in latest_analysis.suggestions[:3] %}
+              <li>{{ sug }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Learning Roadmap Progress</h2>
+          <a href="{{ url_for('candidate_progress') }}" class="btn btn-secondary btn-sm">Track</a>
+        </div>
+        <div class="card-body">
+          {% if progress_summary.total_tracked > 0 %}
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.8125rem; margin-bottom: 6px;">
+                <span style="color: var(--text-secondary);">Completion</span>
+                <span class="mono tabular" style="font-weight: 500;">{{ progress_summary.completion_percentage }}%</span>
+              </div>
+              <div class="rubric-bar-track">
+                <div class="rubric-bar-fill" style="width: {{ progress_summary.completion_percentage }}%;"></div>
+              </div>
+            </div>
+
+            <ul class="list-clean">
+              <li class="list-row">
+                <span style="font-size: 0.8125rem; color: var(--text-secondary);">Not Started</span>
+                <span class="mono tabular" style="font-weight: 500;">{{ progress_summary.not_started }}</span>
+              </li>
+              <li class="list-row">
+                <span style="font-size: 0.8125rem; color: var(--text-secondary);">In Progress</span>
+                <span class="mono tabular" style="font-weight: 500;">{{ progress_summary.in_progress }}</span>
+              </li>
+              <li class="list-row">
+                <span style="font-size: 0.8125rem; color: var(--text-secondary);">Project Completed</span>
+                <span class="mono tabular" style="font-weight: 500;">{{ progress_summary.project_completed }}</span>
+              </li>
+              <li class="list-row">
+                <span style="font-size: 0.8125rem; color: var(--text-secondary);">Verified Evidence</span>
+                <span class="mono tabular" style="font-weight: 500; color: var(--status-positive-ink);">{{ progress_summary.verified_count }}</span>
+              </li>
+            </ul>
+
+            <a href="{{ url_for('candidate_roadmap') }}" class="btn btn-candidate btn-sm btn-block" style="margin-top: 16px;">
+              <span>View Weekly Learning Roadmap</span>
+              {{ icon('arrow-right') }}
+            </a>
+          {% else %}
+            <p style="color: var(--text-muted); font-size: 0.875rem;">No active skills currently tracked.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Re-Evaluate Revisions</h2>
+        </div>
+        <div class="card-body">
+          <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 16px;">
+            Upload an updated resume against a baseline evaluation to measure score changes.
+          </p>
+          <a href="{{ url_for('candidate_improvement') }}" class="btn btn-secondary btn-sm btn-block">
+            {{ icon('refresh') }}
+            <span>Compare Updated Resume</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card" style="max-width: 620px; margin: 32px auto;">
+    <div class="empty-state">
+      <div class="empty-state-mark">{{ icon('file', 'icon icon-xl') }}</div>
+      <h2 class="empty-state-title">Welcome to Candidate Career Portal</h2>
+      <p class="empty-state-desc">
+        Upload your PDF resume and target job description to get ATS match scoring, prioritized skill gaps, and a weekly learning roadmap.
+      </p>
+      <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate btn-lg">
+        {{ icon('upload') }}
+        <span>Analyze Your Resume</span>
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

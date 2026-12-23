@@ -1,0 +1,60 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "jobs" %}
+
+{% block title %}Job Management{% endblock %}
+{% block page_title %}Job Requisitions & Active Positions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Active Job Roles in System</h2>
+      <p class="card-subtitle">Positions aggregated from candidate evaluations and screening requisitions.</p>
+    </div>
+    <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary btn-sm">Screen for a Job Role</a>
+  </div>
+  <div class="card-body card-body-flush">
+    {% if jobs %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Job Title / Role</th>
+              <th>Candidates Evaluated</th>
+              <th>Average Candidate Match</th>
+              <th>Last Evaluation (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for j in jobs %}
+              <tr>
+                <td style="font-weight: 500;">{{ j.job_title }}</td>
+                <td><span class="badge badge-low tabular">{{ j.candidate_count }} applicant(s)</span></td>
+                <td>
+                  <span class="score-pill {{ j.avg_match_score | score_pill_class }}">{{ j.avg_match_score }}%</span>
+                </td>
+                <td class="mono tabular" style="font-size: 0.8125rem; color: var(--text-muted);">{{ j.last_analyzed }} UTC</td>
+                <td>
+                  <a href="{{ url_for('hr_candidates') }}" class="btn btn-secondary btn-sm">Filter Candidates</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('briefcase', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No job positions active yet</div>
+        <p class="empty-state-desc">Evaluated job descriptions will appear here automatically.</p>
+        <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary">
+          <span>Evaluate First Candidate Resume</span>
+          {{ icon('arrow-right') }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "analyze" %}
+
+{% block title %}Analyze Resume{% endblock %}
+{% block page_title %}Upload & Evaluate Candidate Resume{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">ATS Resume Evaluation</h2>
+      <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 4px;">
+        Upload a candidate's PDF resume and provide the target job requirements to generate match scores and missing skill analyses.
+      </p>
+    </div>
+  </div>
+  <div class="card-body">
+    <form action="{{ url_for('hr_analyze') }}" method="POST" enctype="multipart/form-data" class="analysis-form">
+      <div class="form-group">
+        <label for="candidate_name" class="form-label">Candidate Name (Optional)</label>
+        <input type="text" id="candidate_name" name="candidate_name" class="form-control" placeholder="e.g. Jane Doe" maxlength="120">
+      </div>
+
+      <div class="form-group">
+        <label for="job_title" class="form-label">Target Job Title <span style="color: var(--rose-600);">*</span></label>
+        <input type="text" id="job_title" name="job_title" class="form-control" placeholder="e.g. Senior Python Backend Engineer" required maxlength="120">
+      </div>
+
+      <div class="form-group">
+        <label for="job_description" class="form-label">Job Description & Requirements <span style="color: var(--rose-600);">*</span></label>
+        <textarea id="job_description" name="job_description" class="form-control" rows="8" minlength="{{ min_jd_chars|default(50) }}" placeholder="Paste the job description including mandatory technologies, preferred skills, and experience prerequisites (minimum {{ min_jd_chars|default(50) }} characters)..." required></textarea>
+        <div class="form-text">Minimum {{ min_jd_chars|default(50) }} characters. Truncated to 6,000 characters for token efficiency.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="resume_file" class="form-label">Candidate Resume (PDF Only) <span style="color: var(--rose-600);">*</span></label>
+        <input type="file" id="resume_file" name="resume" class="form-control" accept=".pdf,application/pdf" required>
+        <div class="form-text">Accepted format: .pdf only (Max {{ max_upload_mb }}MB). Scanned PDFs without a readable text layer will be rejected.</div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+        <a href="{{ url_for('hr_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <span>⚡ Run ATS Analysis</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

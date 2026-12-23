@@ -1,0 +1,57 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "reports" %}
+
+{% block title %}Candidate Reports{% endblock %}
+{% block page_title %}Recruiter Candidate Dossiers & Screening Reports{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Screening Dossiers</h2>
+      <p class="card-subtitle">View structured candidate evaluation dossiers.</p>
+    </div>
+  </div>
+  <div class="card-body card-body-flush">
+    {% if candidates %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Dossier ID</th>
+              <th>Candidate Name</th>
+              <th>Position</th>
+              <th>Fit Score</th>
+              <th>Date (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in candidates %}
+              <tr>
+                <td class="mono tabular" style="color: var(--text-muted);">#REC-{{ c.id }}</td>
+                <td style="font-weight: 500;">{{ c.candidate_name or "Anonymous Candidate" }}</td>
+                <td>{{ c.job_title }}</td>
+                <td>
+                  <span class="score-pill {{ c.match_score | score_pill_class }}">{{ c.match_score }}%</span>
+                </td>
+                <td class="mono tabular" style="font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap;">{{ c.created_at[:16]|replace('T', ' ') }} UTC</td>
+                <td>
+                  <a href="{{ url_for('hr_candidate_detail', analysis_id=c.id) }}" class="btn btn-secondary btn-sm">Full Dossier</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('report', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No candidate reports available</div>
+        <p class="empty-state-desc">Completed evaluations are listed here as reviewable screening dossiers.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

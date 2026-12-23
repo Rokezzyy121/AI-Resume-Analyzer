@@ -1,0 +1,84 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div style="margin-bottom: 24px;">
+      <a href="{{ url_for('home') }}" class="brand-link">
+        <span class="brand-mark">{{ icon('brand') }}</span>
+        <span>AI Resume Analyzer</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Workspace sign in</h1>
+        <p>Access your HR recruitment or candidate career workspace</p>
+      </div>
+
+      <div class="auth-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-container" style="margin-bottom: 16px;">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth_login') }}" method="POST">
+          <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email address <span class="required-mark">*</span></label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@company.com" required autofocus value="{{ email or '' }}" maxlength="{{ max_email_length }}">
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password <span class="required-mark">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+              <button type="button" class="password-toggle-btn" data-target="password" aria-label="Show password" aria-pressed="false">
+                {{ icon('eye') }}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">
+            <span>Sign In</span>
+            {{ icon('arrow-right') }}
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        <div style="margin-bottom: 8px;">Need an account?</div>
+        <div style="display: flex; justify-content: center; gap: 16px;">
+          <a href="{{ url_for('auth_register_hr') }}">Register as Recruiter</a>
+          <span>&middot;</span>
+          <a href="{{ url_for('auth_register_candidate') }}">Register as Candidate</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm">
+        {{ icon('arrow-left') }}
+        <span>Back to Portal Gateway</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/frontend2.js') }}"></script>
+</body>
+</html>

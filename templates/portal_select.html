@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer — Dual Portal Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="portal-select-container">
+    <header class="portal-hero">
+      <div style="font-size: 0.85rem; font-weight: 700; color: var(--teal-700); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">
+        Enterprise Screening & Talent Development Platform &bull; <span class="badge" style="background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 9999px;">Online &amp; Running</span>
+      </div>
+      <h1>AI Resume Analyzer</h1>
+      <p>Select your dedicated workspace to evaluate talent or accelerate your career qualification.</p>
+    </header>
+
+    <div class="portal-choice-grid">
+      <!-- HR Recruitment Portal Card -->
+      <div class="portal-choice-card choice-hr">
+        <div>
+          <div class="choice-icon">💼</div>
+          <h2 class="choice-title">HR Recruitment Portal</h2>
+          <p class="choice-desc">Corporate ATS screening, candidate comparisons, skill gap auditing, and pipeline analytics.</p>
+          <ul class="choice-features">
+            <li>Automated ATS resume parsing and scoring</li>
+            <li>Evidence-based mandatory skill gap detection</li>
+            <li>Candidate comparison and recruitment pipeline</li>
+            <li>SQL analytics and aggregate gap reports</li>
+          </ul>
+        </div>
+        <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary" style="width: 100%; padding: 12px;">
+          Enter HR Recruitment Portal &rarr;
+        </a>
+      </div>
+
+      <!-- Candidate Career Portal Card -->
+      <div class="portal-choice-card choice-candidate">
+        <div>
+          <div class="choice-icon">🚀</div>
+          <h2 class="choice-title">Candidate Career Portal</h2>
+          <p class="choice-desc">Personalized resume evaluation, personalized skill reduction roadmaps, and career advancement.</p>
+          <ul class="choice-features">
+            <li>Detailed match score and ATS compatibility check</li>
+            <li>Prioritized missing skills and actionable suggestions</li>
+            <li>Personalized weekly learning roadmap with verified resources</li>
+            <li>Milestone progress tracking and re-evaluation comparison</li>
+          </ul>
+        </div>
+        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-candidate" style="width: 100%; padding: 12px;">
+          Enter Candidate Portal &rarr;
+        </a>
+      </div>
+    </div>
+
+    <footer style="margin-top: 48px; font-size: 0.85rem; color: var(--slate-500); text-align: center;">
+      AI Resume Analyzer &bull; Dual-Portal Architecture &bull; {{ db_backend_label or 'Supabase PostgreSQL Persistence' }}{% if public_demo_mode %} &bull; Public Demo Mode (Use Synthetic Data Only){% endif %}
+    </footer>
+  </div>
+</body>
+</html>

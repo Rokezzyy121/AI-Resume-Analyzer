@@ -1,0 +1,73 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "pipeline" %}
+
+{% block title %}Recruitment Pipeline{% endblock %}
+{% block page_title %}Candidate Talent Pipeline & Conversion Stages{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Stage 1: Shortlisted</div>
+    <div class="stat-value" style="color: var(--status-positive-ink);">{{ pipeline.shortlisted }}</div>
+    <div class="stat-meta mono">Match Score &ge; {{ pipeline_thresholds.shortlisted_min }}%</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Stage 2: Interview Ready</div>
+    <div class="stat-value" style="color: var(--accent-hr-ink);">{{ pipeline.interview }}</div>
+    <div class="stat-meta mono">Match Score {{ pipeline_thresholds.review_min }}% – {{ pipeline_thresholds.review_max }}%</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Stage 3: Potential Fit</div>
+    <div class="stat-value" style="color: var(--status-warning-ink);">{{ pipeline.potential }}</div>
+    <div class="stat-meta mono">Match Score {{ pipeline_thresholds.potential_min }}% – {{ pipeline_thresholds.potential_max }}%</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Stage 4: Below Threshold</div>
+    <div class="stat-value" style="color: var(--status-negative-ink);">{{ pipeline.below_threshold }}</div>
+    <div class="stat-meta mono">Match Score &lt; {{ pipeline_thresholds.potential_min }}%</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Pipeline Stage Distribution</h2>
+    <span class="meta-tag mono tabular">{{ pipeline.total_candidates }} candidate(s)</span>
+  </div>
+  <div class="card-body">
+    {% if pipeline.total_candidates > 0 %}
+      <div class="pipeline-bar-track" style="margin-bottom: 16px;">
+        {% if pipeline.shortlisted > 0 %}
+          <div class="pipeline-seg" style="background: var(--status-positive); width: {{ (pipeline.shortlisted / pipeline.total_candidates * 100)|round(1) }}%;">
+            {{ (pipeline.shortlisted / pipeline.total_candidates * 100)|round(0)|int }}%
+          </div>
+        {% endif %}
+        {% if pipeline.interview > 0 %}
+          <div class="pipeline-seg" style="background: var(--accent-hr); color: var(--accent-hr-fg); width: {{ (pipeline.interview / pipeline.total_candidates * 100)|round(1) }}%;">
+            {{ (pipeline.interview / pipeline.total_candidates * 100)|round(0)|int }}%
+          </div>
+        {% endif %}
+        {% if pipeline.potential > 0 %}
+          <div class="pipeline-seg" style="background: var(--status-warning); width: {{ (pipeline.potential / pipeline.total_candidates * 100)|round(1) }}%;">
+            {{ (pipeline.potential / pipeline.total_candidates * 100)|round(0)|int }}%
+          </div>
+        {% endif %}
+        {% if pipeline.below_threshold > 0 %}
+          <div class="pipeline-seg" style="background: var(--status-negative); width: {{ (pipeline.below_threshold / pipeline.total_candidates * 100)|round(1) }}%;">
+            {{ (pipeline.below_threshold / pipeline.total_candidates * 100)|round(0)|int }}%
+          </div>
+        {% endif %}
+      </div>
+      <p style="font-size: 0.875rem; color: var(--text-secondary);">
+        <strong class="tabular" style="font-weight: 500; color: var(--text-primary);">{{ pipeline.total_candidates }}</strong> candidate(s) classified across active screening thresholds.
+      </p>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('pipeline', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No candidates in pipeline yet</div>
+        <p class="empty-state-desc">Stage distribution will appear once candidate resumes are scored.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

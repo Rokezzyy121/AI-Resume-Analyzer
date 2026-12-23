@@ -1,0 +1,164 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HR Recruitment Portal{% endblock %} — AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body class="portal-hr">
+  <script>
+    (function () {
+      try {
+        var w = window.innerWidth;
+        if (localStorage.getItem("ai_resume_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+        if (w >= 1025 && localStorage.getItem("ai_resume_sidebar_desktop") === "collapsed") {
+          document.body.classList.add("sidebar-collapsed");
+        } else if (w >= 768 && w <= 1024 && localStorage.getItem("ai_resume_sidebar_tablet") === "expanded") {
+          document.body.classList.add("tablet-sidebar-expanded");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div style="font-size: 1rem; font-weight: 500; color: var(--text-primary); margin-bottom: 4px;">Analyzing resume</div>
+      <div style="font-size: 0.8125rem; color: var(--text-muted);">Evaluating skills against job requirements</div>
+    </div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="HR navigation">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('home') }}" class="brand-link" title="AI Resume Analyzer">
+          <span class="brand-mark">{{ icon('brand') }}</span>
+          <span class="brand-text">AI Resume Analyzer</span>
+        </a>
+        <div class="workspace-chip">
+          <span class="workspace-dot"></span>
+          <span>Recruiter Workspace</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Core recruitment</div>
+        <div class="nav-list">
+          <a href="{{ url_for('hr_dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" title="HR Dashboard" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>
+            {{ icon('dashboard') }}
+            <span>HR Dashboard</span>
+          </a>
+          <a href="{{ url_for('hr_jobs') }}" class="nav-item {% if active_page == 'jobs' %}active{% endif %}" title="Job Management" {% if active_page == 'jobs' %}aria-current="page"{% endif %}>
+            {{ icon('briefcase') }}
+            <span>Job Management</span>
+          </a>
+          <a href="{{ url_for('hr_analyze') }}" class="nav-item {% if active_page == 'analyze' %}active{% endif %}" title="Analyze Resumes" {% if active_page == 'analyze' %}aria-current="page"{% endif %}>
+            {{ icon('upload') }}
+            <span>Analyze Resumes</span>
+          </a>
+        </div>
+
+        <div class="nav-section-label">Talent evaluation</div>
+        <div class="nav-list">
+          <a href="{{ url_for('hr_candidates') }}" class="nav-item {% if active_page == 'candidates' %}active{% endif %}" title="Candidate Management" {% if active_page == 'candidates' %}aria-current="page"{% endif %}>
+            {{ icon('users') }}
+            <span>Candidate Management</span>
+          </a>
+          <a href="{{ url_for('hr_compare') }}" class="nav-item {% if active_page == 'compare' %}active{% endif %}" title="Candidate Comparison" {% if active_page == 'compare' %}aria-current="page"{% endif %}>
+            {{ icon('compare') }}
+            <span>Candidate Comparison</span>
+          </a>
+          <a href="{{ url_for('hr_skill_gaps') }}" class="nav-item {% if active_page == 'skill_gaps' %}active{% endif %}" title="Skill Gap Analysis" {% if active_page == 'skill_gaps' %}aria-current="page"{% endif %}>
+            {{ icon('gap') }}
+            <span>Skill Gap Analysis</span>
+          </a>
+        </div>
+
+        <div class="nav-section-label">Insights &amp; governance</div>
+        <div class="nav-list">
+          <a href="{{ url_for('hr_pipeline') }}" class="nav-item {% if active_page == 'pipeline' %}active{% endif %}" title="Recruitment Pipeline" {% if active_page == 'pipeline' %}aria-current="page"{% endif %}>
+            {{ icon('pipeline') }}
+            <span>Recruitment Pipeline</span>
+          </a>
+          <a href="{{ url_for('hr_analytics') }}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}" title="Recruitment Analytics" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>
+            {{ icon('analytics') }}
+            <span>Recruitment Analytics</span>
+          </a>
+          <a href="{{ url_for('hr_reports') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}" title="Candidate Reports" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
+            {{ icon('report') }}
+            <span>Candidate Reports</span>
+          </a>
+          <a href="{{ url_for('hr_settings') }}" class="nav-item {% if active_page == 'settings' %}active{% endif %}" title="HR Settings" {% if active_page == 'settings' %}aria-current="page"{% endif %}>
+            {{ icon('settings') }}
+            <span>HR Settings</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('candidate_dashboard') }}" class="portal-switch-link" title="Switch to Candidate Portal">
+          <span>Switch to Candidate Portal</span>
+          {{ icon('arrow-right') }}
+        </a>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-controls="appSidebar" aria-expanded="false">
+            <span class="nav-toggle-icon icon-hamburger" aria-hidden="true">{{ icon('menu', 'icon icon-lg') }}</span>
+            <span class="nav-toggle-icon icon-close" aria-hidden="true">{{ icon('close', 'icon icon-lg') }}</span>
+          </button>
+          <h1 class="page-heading">{% block page_title %}HR Dashboard{% endblock %}</h1>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="sidebar-toggle-btn theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle theme">
+            <span class="theme-icon icon-moon" aria-hidden="true">{{ icon('moon') }}</span>
+            <span class="theme-icon icon-sun" aria-hidden="true">{{ icon('sun') }}</span>
+          </button>
+          <span class="meta-tag">
+            {{ icon('building') }}
+            {% if session.get('organization_name') and not config.get('LOGIN_DISABLED') %}
+              <span>{{ session.get('organization_name') }}</span>
+            {% else %}
+              <span>Corporate Recruitment</span>
+            {% endif %}
+          </span>
+          <div class="workspace-pill">
+            <span class="avatar-mono">HR</span>
+            <span>Recruiter Workspace</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-content content-enter">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-container">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  {{ icon('alert') }}
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/frontend2.js') }}"></script>
+</body>
+</html>

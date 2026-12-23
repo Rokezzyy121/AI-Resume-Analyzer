@@ -1,0 +1,147 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "improvement" %}
+
+{% block title %}Resume Improvement & Re-Evaluation{% endblock %}
+{% block page_title %}Resume Improvement & Re-Evaluation{% endblock %}
+
+{% block content %}
+<div class="split-grid-1-2">
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Upload Updated Resume</h2>
+          <p class="card-subtitle">Compare a revised PDF resume against a baseline analysis to verify resolved skill gaps.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('candidate_improvement') }}" enctype="multipart/form-data" class="analysis-form">
+          <div class="form-group">
+            <label for="baseline_analysis_id" class="form-label">Baseline Analysis to Compare Against</label>
+            <select class="form-control" id="baseline_analysis_id" name="baseline_analysis_id" required>
+              {% for a in analyses %}
+                <option value="{{ a.id }}" {% if selected_id == a.id %}selected{% endif %}>
+                  #{{ a.id }} — {{ a.job_title }} (Score: {{ a.match_score }}%)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="resume_file" class="form-label">Select Updated Resume (PDF only, max {{ max_upload_mb }}MB)</label>
+            <input type="file" class="form-control" id="resume_file" name="resume" accept=".pdf,application/pdf" required>
+          </div>
+
+          <div class="alert alert-info" style="margin-bottom: 20px;">
+            {{ icon('alert') }}
+            <span>Evaluates your revised resume text against previously missing skills to detect newly demonstrated capabilities.</span>
+          </div>
+
+          <button type="submit" class="btn btn-candidate btn-block">
+            {{ icon('refresh') }}
+            <span>Compare &amp; Re-Evaluate Resume</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Resume Optimization Guidelines</h3>
+      </div>
+      <div class="card-body">
+        <ul class="steps-list" style="list-style: disc;">
+          <li><strong style="font-weight: 500; color: var(--text-primary);">Show evidence:</strong> Describe specific projects, tools, and measurable outcomes.</li>
+          <li><strong style="font-weight: 500; color: var(--text-primary);">Action verbs:</strong> Start bullets with concrete actions such as engineered, automated, or deployed.</li>
+          <li><strong style="font-weight: 500; color: var(--text-primary);">Explicit skill names:</strong> Ensure key technologies appear clearly in your experience or skills sections.</li>
+          <li><strong style="font-weight: 500; color: var(--text-primary);">Verifiable work:</strong> Reference repositories, live deployments, or certifications.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    {% if comparison_result %}
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Re-Evaluation Results</h2>
+          <span class="badge badge-demonstrated">Comparison Complete</span>
+        </div>
+        <div class="card-body">
+          <div class="stats-grid stats-grid-3">
+            <div class="stat-card">
+              <div class="stat-label">Original Score</div>
+              <div class="stat-value" style="color: var(--text-secondary);">{{ comparison_result.original_score }}%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Updated Score</div>
+              <div class="stat-value" style="color: var(--accent-candidate-ink);">{{ comparison_result.updated_score }}%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Score Delta</div>
+              {% set delta = comparison_result.score_change %}
+              <div class="stat-value" style="color: {% if delta > 0 %}var(--status-positive-ink){% elif delta < 0 %}var(--status-negative-ink){% else %}var(--text-secondary){% endif %};">
+                {% if delta > 0 %}+{{ delta }}%{% else %}{{ delta }}%{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 0.875rem; font-weight: 500; color: var(--status-positive-ink); margin-bottom: 8px;">
+              Newly Demonstrated Skills ({{ comparison_result.newly_demonstrated_skills|length }})
+            </h3>
+            {% if comparison_result.newly_demonstrated_skills %}
+              <div class="skill-tags">
+                {% for s in comparison_result.newly_demonstrated_skills %}
+                  <span class="badge badge-demonstrated">
+                    {{ icon('check') }}
+                    <span>{{ s }}</span>
+                  </span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p style="font-size: 0.875rem; color: var(--text-muted);">No previously missing skills were newly detected in the updated resume text.</p>
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 0.875rem; font-weight: 500; color: var(--status-negative-ink); margin-bottom: 8px;">
+              Remaining Skill Gaps ({{ comparison_result.remaining_missing_skills|length }})
+            </h3>
+            {% if comparison_result.remaining_missing_skills %}
+              <ul class="list-clean">
+                {% for g in comparison_result.remaining_missing_skills %}
+                  <li class="list-row">
+                    <span style="font-weight: 500; font-size: 0.875rem;">{{ g.skill if g is mapping else g }}</span>
+                    {% if g is mapping and g.priority %}
+                      <span class="badge badge-{{ g.priority|lower }}">{{ g.priority }}</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="alert alert-success">All targeted missing skills are now demonstrated.</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px;">Improvement Recommendations</h3>
+            <div class="project-callout" style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">
+              {{ comparison_result.improvement_advice or "Continue aligning project deliverables with the job requirements and include measurable outcomes." }}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-mark">{{ icon('refresh', 'icon icon-lg') }}</div>
+          <div class="empty-state-title">No comparison active</div>
+          <p class="empty-state-desc">Select a baseline analysis and upload your revised PDF resume to view score delta and resolved gaps.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "skill_gaps" %}
+
+{% block title %}Skill Gap Report{% endblock %}
+{% block page_title %}My Skill Gap Report & Priorities{% endblock %}
+
+{% block content %}
+{% if latest_analysis and latest_analysis.skill_gaps %}
+  {% set high_count = [] %}
+  {% set med_count = [] %}
+  {% set low_count = [] %}
+  {% for g in latest_analysis.skill_gaps %}
+    {% if g.priority == 'High' %}{% set _ = high_count.append(1) %}
+    {% elif g.priority == 'Medium' %}{% set _ = med_count.append(1) %}
+    {% else %}{% set _ = low_count.append(1) %}{% endif %}
+  {% endfor %}
+
+  <div class="stats-grid stats-grid-3">
+    <div class="stat-card">
+      <div class="stat-label">High Priority Gaps</div>
+      <div class="stat-value" style="color: var(--status-negative-ink);">{{ high_count|length }}</div>
+      <div class="stat-meta">Mandatory requirements missing</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Medium Priority Gaps</div>
+      <div class="stat-value" style="color: var(--status-warning-ink);">{{ med_count|length }}</div>
+      <div class="stat-meta">Preferred skill requirements</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Low Priority Gaps</div>
+      <div class="stat-value" style="color: var(--accent-candidate-ink);">{{ low_count|length }}</div>
+      <div class="stat-meta">Optional competitive advantage</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Skill Gap Action Plan for {{ latest_analysis.job_title }}</h2>
+      <a href="{{ url_for('candidate_roadmap') }}" class="btn btn-candidate btn-sm">
+        <span>View Weekly Roadmap</span>
+        {{ icon('arrow-right') }}
+      </a>
+    </div>
+    <div class="card-body card-body-flush">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Current Status</th>
+              <th>Target Job Requirement</th>
+              <th>Actionable Bridge Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gap in latest_analysis.skill_gaps %}
+              <tr>
+                <td style="font-weight: 500;">{{ gap.skill_name }}</td>
+                <td style="font-size: 0.8125rem; color: var(--text-secondary);">{{ gap.category }}</td>
+                <td>
+                  {% if gap.priority == 'High' %}
+                    <span class="badge badge-high mono">High</span>
+                  {% elif gap.priority == 'Medium' %}
+                    <span class="badge badge-medium mono">Medium</span>
+                  {% else %}
+                    <span class="badge badge-low mono">Low</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if gap.status == 'Mentioned' %}
+                    <span class="badge badge-mentioned">Mentioned</span>
+                  {% else %}
+                    <span class="badge badge-not-demonstrated">Not Demonstrated</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.8125rem; color: var(--text-secondary); max-width: 220px;">
+                  {{ gap.job_requirement or "Required by employer" }}
+                </td>
+                <td style="font-size: 0.8125rem; color: var(--text-primary); max-width: 280px;">
+                  {{ gap.recommendation }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-mark">{{ icon('target', 'icon icon-lg') }}</div>
+      <div class="empty-state-title">No skill gaps identified yet</div>
+      <p class="empty-state-desc">Analyze your resume against a job description to generate a prioritized skill gap report.</p>
+      <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate">
+        <span>Analyze a Resume</span>
+        {{ icon('arrow-right') }}
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

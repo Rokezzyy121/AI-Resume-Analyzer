@@ -1,0 +1,65 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "jobs" %}
+
+{% block title %}Target Job Matching{% endblock %}
+{% block page_title %}Target Job Matching{% endblock %}
+
+{% block content %}
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: var(--navy-900);">Available Positions & Match Estimates</h5>
+            <p class="text-muted small mb-0">Explore active positions and see how your demonstrated skills align with role requirements.</p>
+        </div>
+        <a href="/candidate/analyze" class="btn btn-teal btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Analyze Against New Job
+        </a>
+    </div>
+</div>
+
+{% if active_jobs %}
+<div class="row">
+    {% for job in active_jobs %}
+    <div class="col-md-6 mb-4">
+        <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-bold mb-0" style="color: var(--navy-900);">{{ job.title }}</h5>
+                    <span class="badge bg-light text-dark border">{{ job.candidate_count }} analyses</span>
+                </div>
+                <div class="text-muted small mb-3">
+                    <i class="bi bi-clock me-1"></i> Latest Posting / Analysis: {{ job.latest_created[:10] }}
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Average Applicant Score:</span>
+                        <span class="fw-bold" style="color: var(--teal-600);">{{ job.avg_score }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-teal" role="progressbar" style="width: {{ job.avg_score }}%;" aria-valuenow="{{ job.avg_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 border-top mt-3 d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Role Benchmark: {{ job.avg_score }}%</span>
+                <a href="/candidate/analyze?job_title={{ job.title|urlencode }}" class="btn btn-outline-teal btn-sm">
+                    Target This Role <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-4">
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-briefcase"></i></div>
+        <h5 class="fw-bold">No Active Job Positions Yet</h5>
+        <p class="text-muted">Once jobs are added or analyzed, they will appear here with skill alignment benchmarks.</p>
+        <a href="/candidate/analyze" class="btn btn-teal mt-2">Analyze Your Resume First</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

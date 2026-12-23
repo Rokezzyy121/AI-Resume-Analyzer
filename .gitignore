@@ -29,3 +29,4 @@ database/*.sqlite3
 Thumbs.db
 .vscode/
 .idea/
+*.exe

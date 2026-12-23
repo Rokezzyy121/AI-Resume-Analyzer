@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div style="margin-bottom: 24px; text-align: center;">
+      <a href="{{ url_for('home') }}" class="brand-badge" style="color: var(--navy-950); font-size: 1.3rem;">
+        <span>🎯 AI Resume Analyzer</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to your HR Recruiter or Candidate workspace</p>
+      </div>
+
+      <div class="auth-body">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}" style="margin-bottom: 18px;">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth_login') }}" method="POST">
+          <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address <span style="color: var(--rose-600);">*</span></label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@company.com" required autofocus value="{{ email or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password <span style="color: var(--rose-600);">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+              <button type="button" class="password-toggle-btn" data-target="password" title="Toggle password visibility">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 8px;">
+            Sign In &rarr;
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        <div style="margin-bottom: 8px;">Don't have an account yet?</div>
+        <div style="display: flex; justify-content: center; gap: 16px;">
+          <a href="{{ url_for('auth_register_hr') }}">Register as Recruiter</a>
+          <span>&bull;</span>
+          <a href="{{ url_for('auth_register_candidate') }}">Register as Candidate</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; text-align: center;">
+      <a href="{{ url_for('home') }}" style="color: var(--slate-500); font-size: 0.85rem; text-decoration: none;">
+        &larr; Back to Portal Gateway
+      </a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

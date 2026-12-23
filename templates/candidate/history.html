@@ -1,0 +1,73 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "history" %}
+
+{% block title %}Analysis History{% endblock %}
+{% block page_title %}Resume Analysis History{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: var(--navy-900);">Past Resume Analyses</h5>
+            <p class="text-muted small mb-0">Track your progression, score developments, and review previous recommendations.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <input type="text" id="tableFilter" class="form-control form-control-sm" placeholder="Search by job title or file..." style="width: 250px;">
+            <a href="/candidate/analyze" class="btn btn-teal btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> New Analysis
+            </a>
+        </div>
+    </div>
+
+    {% if analyses %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle custom-table" id="analysesTable">
+            <thead>
+                <tr>
+                    <th># ID</th>
+                    <th>Date (UTC)</th>
+                    <th>Target Role</th>
+                    <th>Resume File</th>
+                    <th>Match Score</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in analyses %}
+                <tr>
+                    <td class="fw-semibold text-muted">#{{ a.id }}</td>
+                    <td class="small text-muted">{{ a.created_at[:16] }}</td>
+                    <td>
+                        <span class="fw-bold" style="color: var(--navy-900);">{{ a.job_title }}</span>
+                    </td>
+                    <td>
+                        <span class="small font-monospace text-muted">{{ a.resume_name }}</span>
+                    </td>
+                    <td>
+                        <span class="badge-status {{ a.match_score | score_badge_class }}">{{ a.match_score }}%</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="/candidate/analysis/{{ a.id }}" class="btn btn-outline-teal btn-sm" title="View Full Report">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <a href="/candidate/roadmap?analysis_id={{ a.id }}" class="btn btn-outline-secondary btn-sm" title="View Roadmap">
+                                <i class="bi bi-signpost-split"></i> Roadmap
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-clock-history"></i></div>
+        <h5 class="fw-bold">No Analysis History</h5>
+        <p class="text-muted">You have not submitted any resumes for evaluation yet. Submit your first analysis to begin tracking your career growth.</p>
+        <a href="/candidate/analyze" class="btn btn-teal mt-2">Start First Analysis</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

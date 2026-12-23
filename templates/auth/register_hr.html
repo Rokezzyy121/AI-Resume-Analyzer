@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Registration — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div style="margin-bottom: 24px; text-align: center;">
+      <a href="{{ url_for('home') }}" class="brand-badge" style="color: var(--navy-950); font-size: 1.3rem;">
+        <span>💼 HR Recruitment Portal</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <div style="margin-bottom: 6px;"><span class="role-badge-hr">HR & Talent Acquisition</span></div>
+        <h1>Create Recruiter Account</h1>
+        <p>Screen candidate resumes, audit talent gaps, and manage hiring pipelines</p>
+      </div>
+
+      <div class="auth-body">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}" style="margin-bottom: 18px;">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth_register_hr') }}" method="POST">
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full Name <span style="color: var(--rose-600);">*</span></label>
+            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Jane Doe" required maxlength="100" value="{{ full_name or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="organization_name" class="form-label">Company / Organization <span style="color: var(--rose-600);">*</span></label>
+            <input type="text" id="organization_name" name="organization_name" class="form-control" placeholder="e.g. Acme Tech Solutions" required maxlength="120" value="{{ organization_name or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Work Email <span style="color: var(--rose-600);">*</span></label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="jane@acmetech.com" required maxlength="{{ max_email_length }}" value="{{ email or '' }}">
+            <div class="form-text">Your corporate recruitment email.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password <span style="color: var(--rose-600);">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="password" name="password" class="form-control" placeholder="Minimum {{ min_password_length }} characters" required minlength="{{ min_password_length }}">
+              <button type="button" class="password-toggle-btn" data-target="password" title="Toggle password visibility">👁️</button>
+            </div>
+            <div class="form-text">Must be at least {{ min_password_length }} characters long with letters and numbers.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password" class="form-label">Confirm Password <span style="color: var(--rose-600);">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter your password" required minlength="{{ min_password_length }}">
+              <button type="button" class="password-toggle-btn" data-target="confirm_password" title="Toggle password visibility">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 8px;">
+            Create Recruiter Account &rarr;
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        Already have a recruiter account? <a href="{{ url_for('auth_login') }}">Sign In</a>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; text-align: center;">
+      <a href="{{ url_for('home') }}" style="color: var(--slate-500); font-size: 0.85rem; text-decoration: none;">
+        &larr; Back to Portal Gateway
+      </a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

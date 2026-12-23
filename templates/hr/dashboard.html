@@ -1,0 +1,135 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}HR Dashboard{% endblock %}
+{% block page_title %}Recruitment Overview & Analytics{% endblock %}
+
+{% block content %}
+<!-- KPI Summary Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Analyzed Candidates</div>
+    <div class="kpi-value">{{ analytics.total_analyses }}</div>
+    <div class="kpi-sub">Across all job postings</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average Match Score</div>
+    <div class="kpi-value">{{ analytics.average_match_score }}%</div>
+    <div class="kpi-sub">Standardized ATS evaluation</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">High-Priority Skill Gaps</div>
+    <div class="kpi-value" style="color: var(--rose-600);">{{ high_priority_gaps|length }}</div>
+    <div class="kpi-sub">Mandatory requirements missing</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Job Postings</div>
+    <div class="kpi-value">{{ active_jobs|length }}</div>
+    <div class="kpi-sub">Roles with candidate evaluations</div>
+  </div>
+</div>
+
+<!-- Two-Column Overview -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+  <!-- Left: Recent Candidate Analyses -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Candidate Analyses</h2>
+      <a href="{{ url_for('hr_candidates') }}" class="btn btn-secondary btn-sm">View All Candidates &rarr;</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      {% if recent_candidates %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Target Job</th>
+                <th>Match Score</th>
+                <th>Evaluated At (UTC)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in recent_candidates %}
+                <tr>
+                  <td>
+                    <strong>{{ c.candidate_name or "Anonymous Candidate" }}</strong>
+                    <div style="font-size: 0.78rem; color: var(--slate-500);">{{ c.resume_name }}</div>
+                  </td>
+                  <td>{{ c.job_title }}</td>
+                  <td>
+                    <span class="score-pill {{ c.match_score | score_pill_class }}">{{ c.match_score }}%</span>
+                  </td>
+                  <td style="font-size: 0.85rem; color: var(--slate-500);">{{ c.created_at }} UTC</td>
+                  <td>
+                    <a href="{{ url_for('hr_candidate_detail', analysis_id=c.id) }}" class="btn btn-secondary btn-sm">View</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="padding: 40px; text-align: center; color: var(--slate-500);">
+          <p>No candidate resumes analyzed yet.</p>
+          <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary" style="margin-top: 14px;">Upload & Analyze First Resume &rarr;</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right: High Priority Gaps & Pipeline -->
+  <div>
+    <!-- High-Priority Gaps -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Mandatory Skill Gaps</h2>
+        <a href="{{ url_for('hr_skill_gaps') }}" class="btn btn-secondary btn-sm">All Gaps</a>
+      </div>
+      <div class="card-body">
+        {% if high_priority_gaps %}
+          <ul style="list-style: none;">
+            {% for g in high_priority_gaps[:5] %}
+              <li style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--slate-100);">
+                <div>
+                  <strong>{{ g.skill_name }}</strong>
+                  <div style="font-size: 0.75rem; color: var(--slate-500);">{{ g.category }}</div>
+                </div>
+                <span class="badge badge-high">{{ g.frequency }} applicant(s)</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="color: var(--slate-500); font-size: 0.9rem;">No mandatory skill gaps identified yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recruitment Pipeline Summary -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Pipeline Summary</h2>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem;">
+          <span>Shortlist Ready (&ge;{{ pipeline_thresholds.shortlisted_min }}%):</span>
+          <strong style="color: var(--emerald-600);">{{ pipeline.shortlisted }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem;">
+          <span>Interview Pool ({{ pipeline_thresholds.review_min }}-{{ pipeline_thresholds.review_max }}%):</span>
+          <strong style="color: var(--teal-600);">{{ pipeline.interview }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem;">
+          <span>Potential Fit ({{ pipeline_thresholds.potential_min }}-{{ pipeline_thresholds.potential_max }}%):</span>
+          <strong style="color: var(--amber-600);">{{ pipeline.potential }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+          <span>Below Threshold (&lt;{{ pipeline_thresholds.potential_min }}%):</span>
+          <strong style="color: var(--rose-600);">{{ pipeline.below_threshold }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

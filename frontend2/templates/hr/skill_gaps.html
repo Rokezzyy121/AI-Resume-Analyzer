@@ -1,0 +1,63 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "skill_gaps" %}
+
+{% block title %}Skill Gap Analysis{% endblock %}
+{% block page_title %}Candidate Skill Gap Auditing & Market Demand{% endblock %}
+
+{% block content %}
+<div class="stats-grid stats-grid-2">
+  <div class="stat-card">
+    <div class="stat-label">Unique High-Priority Gaps</div>
+    <div class="stat-value" style="color: var(--status-negative-ink);">{{ high_priority_gaps|length }}</div>
+    <div class="stat-meta">Mandatory prerequisites missing</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Gaps Tracked</div>
+    <div class="stat-value">{{ total_gaps|length }}</div>
+    <div class="stat-meta">Across all candidate pools</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Top Frequently Missing Skills Across Candidate Pool</h2>
+  </div>
+  <div class="card-body card-body-flush">
+    {% if total_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill Name</th>
+              <th>Category</th>
+              <th>Missing Frequency</th>
+              <th>Talent Deficit Assessment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in total_gaps %}
+              <tr>
+                <td style="font-weight: 500;">{{ g.skill_name }}</td>
+                <td style="font-size: 0.8125rem; color: var(--text-secondary);">{{ g.category }}</td>
+                <td>
+                  <span class="badge badge-high tabular">{{ g.frequency }} applicant(s) missing</span>
+                </td>
+                <td style="font-size: 0.8125rem; color: var(--text-secondary);">
+                  Consider refining role prerequisites or offering structured onboarding upskilling.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('gap', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No skill gaps logged yet</div>
+        <p class="empty-state-desc">Skill deficit patterns appear after candidate resumes are evaluated.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

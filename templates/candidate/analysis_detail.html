@@ -1,0 +1,202 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "analyze" %}
+
+{% block title %}Analysis #{{ analysis.id }} — {{ analysis.job_title }}{% endblock %}
+{% block page_title %}Resume Screening & Learning Roadmap{% endblock %}
+
+{% block content %}
+<!-- Top Match Score Header Card -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div>
+      <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-500); font-weight: 600;">
+        Personalized Candidate Assessment
+      </div>
+      <h2 style="font-size: 1.6rem; color: var(--navy-950); margin: 4px 0;">
+        Target Role: {{ analysis.job_title }}
+      </h2>
+      <div style="font-size: 0.9rem; color: var(--slate-600);">
+        Candidate: <strong>{{ analysis.candidate_name or "Anonymous" }}</strong> &bull; Resume: <code>{{ analysis.resume_name }}</code> &bull; {{ analysis.created_at }} UTC
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--slate-500); font-weight: 700;">ATS Match Score</div>
+      <div style="font-size: 2.2rem; font-weight: 800; color: {{ analysis.match_score | score_color }};">
+        {{ analysis.match_score }}%
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Summaries -->
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+  <div class="kpi-card">
+    <div class="kpi-label">Overall Executive Assessment</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.overall_summary }}</p>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Experience Depth Alignment</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.experience_match }}</p>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Educational Prerequisites</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.education_match }}</p>
+  </div>
+</div>
+
+<!-- Matched Skills & Suggestions Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px;">
+  <!-- Matched Skills -->
+  <div class="card">
+    <div class="card-header" style="background: #f0fdf4;">
+      <h3 class="card-title" style="color: #166534;">Demonstrated Skills in Your Resume ({{ analysis.matched_skills|length }})</h3>
+      <span class="badge badge-demonstrated">Verified</span>
+    </div>
+    <div class="card-body">
+      {% if analysis.matched_skills %}
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          {% for s in analysis.matched_skills %}
+            <span class="badge badge-demonstrated" style="padding: 6px 12px; font-size: 0.85rem;">✓ {{ s }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--slate-500); font-size: 0.9rem;">No matching skills demonstrated.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Actionable Suggestions -->
+  <div class="card">
+    <div class="card-header" style="background: #f8fafc;">
+      <h3 class="card-title">Resume Improvements</h3>
+      <span class="badge badge-low">{{ analysis.suggestions|length }} Tips</span>
+    </div>
+    <div class="card-body">
+      {% if analysis.suggestions %}
+        <ol style="padding-left: 20px; font-size: 0.9rem; color: var(--navy-800); line-height: 1.6;">
+          {% for sug in analysis.suggestions %}
+            <li style="margin-bottom: 8px;">{{ sug }}</li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p style="color: var(--slate-500); font-size: 0.9rem;">No specific suggestions generated.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Missing Skills Table -->
+<div class="card" style="margin-bottom: 28px;">
+  <div class="card-header">
+    <h3 class="card-title">Identified Skill Gaps ({{ analysis.skill_gaps|length }})</h3>
+    <a href="{{ url_for('candidate_progress') }}" class="btn btn-candidate btn-sm">Track Progress &rarr;</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if analysis.skill_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>What's Missing</th>
+              <th>How to Bridge It</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gap in analysis.skill_gaps %}
+              <tr>
+                <td><strong>{{ gap.skill_name }}</strong></td>
+                <td>{{ gap.category }}</td>
+                <td>
+                  {% if gap.status == 'Mentioned' %}
+                    <span class="badge badge-mentioned">Mentioned</span>
+                  {% else %}
+                    <span class="badge badge-not-demonstrated">Not Demonstrated</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if gap.priority == 'High' %}
+                    <span class="badge badge-high">HIGH</span>
+                  {% elif gap.priority == 'Medium' %}
+                    <span class="badge badge-medium">MEDIUM</span>
+                  {% else %}
+                    <span class="badge badge-low">LOW</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.82rem; color: var(--slate-600); max-width: 220px;">
+                  {{ gap.resume_evidence or "No evidence in resume" }}
+                </td>
+                <td style="font-size: 0.85rem; color: var(--navy-900); max-width: 260px;">
+                  {{ gap.recommendation }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 32px; text-align: center; color: var(--slate-500);">
+        You demonstrated all evaluated skills with zero gaps!
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Embedded Personalized Learning Roadmap -->
+{% if roadmap and roadmap.learning_plan %}
+  <div class="card">
+    <div class="card-header" style="background: #eff6ff;">
+      <div>
+        <h3 class="card-title" style="color: #1d4ed8;">Personalized Learning Roadmap</h3>
+        <p style="font-size: 0.82rem; color: #3b82f6; margin-top: 2px;">
+          Estimated Duration: <strong>{{ roadmap.total_estimated_weeks }} Week(s)</strong> across {{ roadmap.total_skills_to_learn }} skill gap(s).
+        </p>
+      </div>
+      <a href="{{ url_for('candidate_roadmap') }}" class="btn btn-candidate btn-sm">Full Roadmap &rarr;</a>
+    </div>
+    <div class="card-body">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        {% for plan in roadmap.learning_plan %}
+          <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h4 style="font-size: 1.05rem; color: var(--navy-900);">{{ plan.skill }}</h4>
+              {% if plan.priority == 'High' %}
+                <span class="badge badge-high">High Priority</span>
+              {% elif plan.priority == 'Medium' %}
+                <span class="badge badge-medium">Medium</span>
+              {% else %}
+                <span class="badge badge-low">Low</span>
+              {% endif %}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--slate-500); margin-bottom: 12px;">
+              Duration: <strong>{{ plan.estimated_duration }}</strong> &bull; Category: {{ plan.category }}
+            </div>
+
+            <div style="font-size: 0.85rem; margin-bottom: 12px;">
+              <strong>Topics:</strong> {{ plan.topics_to_study|join(', ') }}
+            </div>
+
+            <div style="background: var(--white); border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+              <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--slate-500); font-weight: 700;">Suggested Project:</div>
+              <div style="font-weight: 600; font-size: 0.88rem; color: var(--navy-900);">{{ plan.project_suggestion.title }}</div>
+              <div style="font-size: 0.8rem; color: var(--slate-600); margin-top: 4px;">{{ plan.project_suggestion.description }}</div>
+            </div>
+
+            <div style="font-size: 0.82rem;">
+              <strong>Recommended Resource:</strong>
+              {% for res in plan.recommended_resources[:1] %}
+                <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">
+                  {{ res.name }}
+                </a> ({{ res.type }})
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

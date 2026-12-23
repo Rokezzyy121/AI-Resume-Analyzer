@@ -1,0 +1,157 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "progress" %}
+
+{% block title %}My Learning Progress{% endblock %}
+{% block page_title %}Skill Learning Progress{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--navy-900);">Progress Summary</h5>
+            {% set total = progress_summary.total if progress_summary and progress_summary.total else 0 %}
+            {% set completed = progress_summary.completed if progress_summary and progress_summary.completed else 0 %}
+            {% set in_progress = progress_summary.in_progress if progress_summary and progress_summary.in_progress else 0 %}
+            {% set verified = progress_summary.verified if progress_summary and progress_summary.verified else 0 %}
+            {% set completion_rate = progress_summary.completion_rate if progress_summary and progress_summary.completion_rate is defined else (0 if total == 0 else ((completed / total) * 100)|round|int) %}
+
+            <div class="text-center py-3">
+                <div class="display-4 fw-bold" style="color: var(--teal-600);">{{ completion_rate }}%</div>
+                <div class="text-muted small">Completion Rate</div>
+                <div class="progress mt-2" style="height: 10px;">
+                    <div class="progress-bar bg-teal" role="progressbar" style="width: {{ completion_rate }}%;" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+
+            <div class="border-top pt-3 mt-2">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Total Tracked Skills:</span>
+                    <span class="fw-semibold">{{ total }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Skills In Progress:</span>
+                    <span class="fw-semibold text-warning">{{ in_progress }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Projects Completed:</span>
+                    <span class="fw-semibold text-primary">{{ completed }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Verified by Evidence:</span>
+                    <span class="fw-semibold text-success">{{ verified }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+            <h5 class="fw-bold mb-3" style="color: var(--navy-900);">Update Skill Status</h5>
+            <form method="POST" action="/candidate/progress">
+                <div class="mb-3">
+                    <label for="analysis_id" class="form-label small fw-semibold">Target Analysis</label>
+                    <select class="form-select form-select-sm" id="analysis_id" name="analysis_id" required>
+                        {% for a in analyses %}
+                        <option value="{{ a.id }}" {% if selected_analysis_id == a.id %}selected{% endif %}>
+                            #{{ a.id }} - {{ a.job_title }} ({{ a.created_at[:10] }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="skill_name" class="form-label small fw-semibold">Skill Name</label>
+                    <input type="text" class="form-control form-control-sm" id="skill_name" name="skill_name" placeholder="e.g. Docker, SQL, FastAPI" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="learning_status" class="form-label small fw-semibold">Learning Status</label>
+                    <select class="form-select form-select-sm" id="learning_status" name="learning_status" required>
+                        <option value="Not Started">Not Started</option>
+                        <option value="Learning">Learning (Theory & Docs)</option>
+                        <option value="Practicing">Practicing (Exercises & Labs)</option>
+                        <option value="Project Completed">Project Completed</option>
+                        <option value="Verified">Verified with Evidence</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="project_description" class="form-label small fw-semibold">Project Deliverable / Summary</label>
+                    <textarea class="form-control form-control-sm" id="project_description" name="project_description" rows="2" placeholder="Brief description of the hands-on project or exercises you completed."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="evidence_reference" class="form-label small fw-semibold">Evidence Reference (Repo / Link / Cert)</label>
+                    <input type="text" class="form-control form-control-sm" id="evidence_reference" name="evidence_reference" placeholder="e.g. github.com/user/project or Certificate ID">
+                </div>
+
+                <button type="submit" class="btn btn-teal btn-sm w-100">Save Progress</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color: var(--navy-900);">Tracked Learning Milestones</h5>
+                    <p class="text-muted small mb-0">Record your practical project evidence and transition missing skills into demonstrated strengths.</p>
+                </div>
+            </div>
+
+            {% if progress_records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle custom-table">
+                    <thead>
+                        <tr>
+                            <th>Skill</th>
+                            <th>Status</th>
+                            <th>Project Deliverable</th>
+                            <th>Evidence</th>
+                            <th>Updated (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in progress_records %}
+                        <tr>
+                            <td>
+                                <span class="fw-bold" style="color: var(--navy-900);">{{ r.skill_name }}</span>
+                            </td>
+                            <td>
+                                {% if r.learning_status == 'Verified' %}
+                                    <span class="badge-status badge-demonstrated"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                                {% elif r.learning_status == 'Project Completed' %}
+                                    <span class="badge-status badge-high"><i class="bi bi-check-circle-fill me-1"></i>Project Done</span>
+                                {% elif r.learning_status == 'Practicing' or r.learning_status == 'Learning' %}
+                                    <span class="badge-status badge-medium"><i class="bi bi-hourglass-split me-1"></i>{{ r.learning_status }}</span>
+                                {% else %}
+                                    <span class="badge-status badge-low">{{ r.learning_status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="small text-muted">{{ r.project_description or 'No project recorded yet' }}</span>
+                            </td>
+                            <td>
+                                {% if r.evidence_reference %}
+                                    <span class="badge bg-light text-dark border font-monospace small">{{ r.evidence_reference }}</span>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">
+                                {{ r.updated_at[:16] if r.updated_at else '—' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-journal-check"></i></div>
+                <h5 class="fw-bold">No progress milestones recorded yet</h5>
+                <p class="text-muted">Use the form on the left to track progress on your missing skills, log project deliverables, and build verifiable evidence.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

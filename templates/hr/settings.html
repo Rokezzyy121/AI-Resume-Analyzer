@@ -1,0 +1,54 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "settings" %}
+
+{% block title %}HR Settings{% endblock %}
+{% block page_title %}Recruitment Portal Settings{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Recruiter Platform Configuration</h2>
+      <div style="font-size: 0.82rem; color: var(--slate-500); margin-top: 2px;">
+        Read-only runtime status loaded from server environment variables.
+      </div>
+    </div>
+    <span class="badge badge-low">Read-Only</span>
+  </div>
+  <div class="card-body">
+    <div class="form-group">
+      <label class="form-label">Active Model Engine</label>
+      <input type="text" class="form-control" value="{{ settings_info.llm_provider }} — {{ settings_info.model_name }}" readonly style="background: var(--slate-100);">
+      <div class="form-text">Configured via <code>MODEL_NAME</code> and <code>GROQ_API_KEY</code> in environment variables.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Database Storage Engine</label>
+      <input type="text" class="form-control" value="{{ settings_info.db_backend }}" readonly style="background: var(--slate-100);">
+      <div class="form-text">{{ settings_info.db_location }}</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Maximum Upload Size</label>
+      <input type="text" class="form-control" value="{{ settings_info.max_upload_mb }} Megabytes (PDF only)" readonly style="background: var(--slate-100);">
+      <div class="form-text">Protected by Flask <code>MAX_CONTENT_LENGTH</code>.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Access Mode &amp; Data Notice</label>
+      <input type="text" class="form-control" value="{% if settings_info.public_demo_mode %}Public Demo Mode Enabled (Direct Access — Use Synthetic Data Only){% else %}Authenticated RBAC Mode (Login Required){% endif %}" readonly style="background: var(--slate-100);">
+      <div class="form-text">Controlled by <code>PUBLIC_DEMO_MODE</code> (defaults to <code>false</code> in production).</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Data Privacy Policy</label>
+      <p style="font-size: 0.88rem; color: var(--slate-600); line-height: 1.6;">
+        Resumes are processed entirely in memory streams and never committed to disk storage without explicit authorization. Personal contact information is shielded from error logs.
+        {% if settings_info.public_demo_mode %}
+          <strong>Public Demo Mode is active:</strong> portal analyses may be visible to all visitors — use synthetic/demo data only.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

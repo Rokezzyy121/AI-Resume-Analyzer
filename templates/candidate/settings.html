@@ -1,0 +1,91 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "settings" %}
+
+{% block title %}Profile Settings{% endblock %}
+{% block page_title %}Candidate Profile & Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4 mb-4">
+            <h5 class="fw-bold mb-3" style="color: var(--navy-900);">Career & Learning Preferences</h5>
+            <p class="text-muted small mb-3">Candidate profile summary and preference storage status.</p>
+
+            <div class="alert alert-warning py-2 small mb-4">
+                <strong>Preference Saving Disabled:</strong> Persistent candidate preferences are not yet stored because the current database schema does not include a preferences table or column. Enter your target role directly on the <a href="{{ url_for('candidate_analyze') }}">Resume Analysis</a> page.
+            </div>
+
+            <form method="POST" action="/candidate/settings">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="candidate_name" class="form-label small fw-semibold">Display / Candidate Name</label>
+                        <input type="text" class="form-control" id="candidate_name" name="candidate_name" value="{{ settings.candidate_name or '' }}" placeholder="Provided per analysis upload" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="target_role" class="form-label small fw-semibold">Primary Target Role</label>
+                        <input type="text" class="form-control" id="target_role" name="target_role" value="" placeholder="Specified on Resume Analysis form" disabled>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="experience_level" class="form-label small fw-semibold">Experience Level</label>
+                        <select class="form-select" id="experience_level" name="experience_level" disabled>
+                            <option value="">Evaluated from resume text</option>
+                            <option value="Entry Level (0-2 years)">Entry Level (0-2 years)</option>
+                            <option value="Mid Level (3-5 years)">Mid Level (3-5 years)</option>
+                            <option value="Senior Level (5+ years)">Senior Level (5+ years)</option>
+                            <option value="Lead / Principal">Lead / Principal</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="learning_pace" class="form-label small fw-semibold">Weekly Study Commitment</label>
+                        <select class="form-select" id="learning_pace" name="learning_pace" disabled>
+                            <option value="">Generated per roadmap</option>
+                            <option value="Light (3-5 hrs/week)">Light (3-5 hrs/week)</option>
+                            <option value="Moderate (5-10 hrs/week)">Moderate (5-10 hrs/week)</option>
+                            <option value="Intensive (15+ hrs/week)">Intensive (15+ hrs/week)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="preferred_resources" class="form-label small fw-semibold">Preferred Learning Formats</label>
+                    <div class="d-flex flex-wrap gap-3 mt-1">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="fmt_docs" disabled>
+                            <label class="form-check-label small" for="fmt_docs">Official Documentation</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="fmt_projects" disabled>
+                            <label class="form-check-label small" for="fmt_projects">Project-Based Repositories</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="fmt_videos" disabled>
+                            <label class="form-check-label small" for="fmt_videos">Interactive Labs & Videos</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top pt-3 mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-secondary" disabled>Save Preferences Disabled (Schema Update Required)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3" style="color: var(--navy-900);">Data Privacy & Resume Policy</h6>
+            <div class="small text-muted">
+                <p><i class="bi bi-shield-check text-success me-1"></i> Resumes uploaded in this portal are analyzed in-memory and never permanently stored on disk.</p>
+                <p><i class="bi bi-database me-1"></i> Analysis feedback, match scores, and learning progress are persisted via <strong>{{ settings.db_backend }}</strong>.</p>
+                {% if settings.public_demo_mode %}
+                <p><i class="bi bi-exclamation-triangle text-warning me-1"></i> <strong>Public Demo Mode:</strong> Portal data may be accessible to anyone with access to this app. Use synthetic/demo resume data only.</p>
+                {% endif %}
+                <p><i class="bi bi-trash text-danger me-1"></i> You can delete any analysis at any time from the HR portal.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

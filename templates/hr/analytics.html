@@ -1,0 +1,69 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "analytics" %}
+
+{% block title %}Recruitment Analytics{% endblock %}
+{% block page_title %}Real-Time SQL Analytics & Evaluation Metrics{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Database Analyses Total</div>
+    <div class="kpi-value">{{ analytics.total_analyses }}</div>
+    <div class="kpi-sub">Total evaluations performed</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average Match Score</div>
+    <div class="kpi-value">{{ analytics.average_match_score }}%</div>
+    <div class="kpi-sub">Overall candidate fit benchmark</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Top Missing Skill</div>
+    <div class="kpi-value" style="font-size: 1.5rem; color: var(--rose-600);">
+      {{ top_gaps[0].skill_name if top_gaps else 'None' }}
+    </div>
+    <div class="kpi-sub">Highest talent deficit</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Talent Supply Deficit Breakdown</h2>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if top_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Missing Skill</th>
+              <th>Category</th>
+              <th>Unmet Candidate Count</th>
+              <th>Deficit Impact Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in top_gaps %}
+              <tr>
+                <td><strong>{{ g.skill_name }}</strong></td>
+                <td>{{ g.category }}</td>
+                <td><span class="badge badge-high">{{ g.frequency }} applicant(s)</span></td>
+                <td>
+                  {% if analytics.total_analyses > 0 %}
+                    {{ (g.frequency / analytics.total_analyses * 100)|round(1) }}% of applicant pool
+                  {% else %}
+                    0%
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 40px; text-align: center; color: var(--slate-500);">
+        No analytics data available yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

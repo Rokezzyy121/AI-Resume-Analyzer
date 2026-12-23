@@ -1,0 +1,72 @@
+{% extends "hr/base_hr.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "analytics" %}
+
+{% block title %}Recruitment Analytics{% endblock %}
+{% block page_title %}Real-Time SQL Analytics & Evaluation Metrics{% endblock %}
+
+{% block content %}
+<div class="stats-grid stats-grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Database Analyses Total</div>
+    <div class="stat-value">{{ analytics.total_analyses }}</div>
+    <div class="stat-meta">Total evaluations performed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Average Match Score</div>
+    <div class="stat-value">{{ analytics.average_match_score }}%</div>
+    <div class="stat-meta">Overall candidate fit benchmark</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Top Missing Skill</div>
+    <div class="stat-value" style="font-size: 1.375rem; color: var(--status-negative-ink);">
+      {{ top_gaps[0].skill_name if top_gaps else 'None' }}
+    </div>
+    <div class="stat-meta">Highest talent deficit</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Talent Supply Deficit Breakdown</h2>
+  </div>
+  <div class="card-body card-body-flush">
+    {% if top_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Missing Skill</th>
+              <th>Category</th>
+              <th>Unmet Candidate Count</th>
+              <th>Deficit Impact Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in top_gaps %}
+              <tr>
+                <td style="font-weight: 500;">{{ g.skill_name }}</td>
+                <td style="font-size: 0.8125rem; color: var(--text-secondary);">{{ g.category }}</td>
+                <td><span class="badge badge-high tabular">{{ g.frequency }} applicant(s)</span></td>
+                <td class="mono tabular" style="font-size: 0.8125rem;">
+                  {% if analytics.total_analyses > 0 %}
+                    {{ (g.frequency / analytics.total_analyses * 100)|round(1) }}% of applicant pool
+                  {% else %}
+                    0%
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('analytics', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No analytics data available yet</div>
+        <p class="empty-state-desc">Aggregate SQL metrics populate after the first evaluation is stored.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

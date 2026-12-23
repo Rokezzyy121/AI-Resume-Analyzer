@@ -1,0 +1,30 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Denied — AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body>
+  <div class="error-shell">
+    <main class="error-card">
+      <div class="empty-state-mark" style="margin: 0 auto 16px;">{{ icon('shield', 'icon icon-xl') }}</div>
+      <div class="error-code">Error 403</div>
+      <h1 class="error-title">Access Denied (403)</h1>
+      <p class="error-desc">
+        You do not have permission to view or manage this resource. Your active account role cannot access this workspace or another candidate's analysis.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+        <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary">Go to HR Dashboard</a>
+        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-candidate">Go to Candidate Dashboard</a>
+      </div>
+      <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm">Select Portal Gateway</a>
+    </main>
+  </div>
+</body>
+</html>

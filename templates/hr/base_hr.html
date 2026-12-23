@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HR Recruitment Portal{% endblock %} — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <script>
+    (function () {
+      try {
+        var w = window.innerWidth;
+        if (w >= 1025 && localStorage.getItem("ai_resume_sidebar_desktop") === "collapsed") {
+          document.body.classList.add("sidebar-collapsed");
+        } else if (w >= 768 && w <= 1024 && localStorage.getItem("ai_resume_sidebar_tablet") === "expanded") {
+          document.body.classList.add("tablet-sidebar-expanded");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Loading overlay for long AI operations -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div style="font-size: 1.1rem; font-weight: 600;">Analyzing Resume...</div>
+    <div style="font-size: 0.85rem; color: #cbd5e1; margin-top: 4px;">Evaluating skills against job requirements</div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="portal-wrapper">
+    <!-- HR Sidebar Navigation -->
+    <aside class="portal-sidebar hr-theme" id="appSidebar" aria-label="HR navigation">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="brand-badge" title="AI Resume Analyzer">
+          <span class="brand-icon" aria-hidden="true">🎯</span>
+          <span class="brand-text">AI Resume Analyzer</span>
+        </a>
+        <div class="portal-tag portal-tag-hr">Recruiter Workspace</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Core Recruitment</div>
+        <a href="{{ url_for('hr_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <span class="nav-icon">📊</span> <span>HR Dashboard</span>
+        </a>
+        <a href="{{ url_for('hr_jobs') }}" class="nav-link {% if active_page == 'jobs' %}active{% endif %}">
+          <span class="nav-icon">📌</span> <span>Job Management</span>
+        </a>
+        <a href="{{ url_for('hr_analyze') }}" class="nav-link {% if active_page == 'analyze' %}active{% endif %}">
+          <span class="nav-icon">⚡</span> <span>Analyze Resumes</span>
+        </a>
+
+        <div class="nav-label">Talent Evaluation</div>
+        <a href="{{ url_for('hr_candidates') }}" class="nav-link {% if active_page == 'candidates' %}active{% endif %}">
+          <span class="nav-icon">👥</span> <span>Candidate Management</span>
+        </a>
+        <a href="{{ url_for('hr_compare') }}" class="nav-link {% if active_page == 'compare' %}active{% endif %}">
+          <span class="nav-icon">⚖️</span> <span>Candidate Comparison</span>
+        </a>
+        <a href="{{ url_for('hr_skill_gaps') }}" class="nav-link {% if active_page == 'skill_gaps' %}active{% endif %}">
+          <span class="nav-icon">🔍</span> <span>Skill Gap Analysis</span>
+        </a>
+
+        <div class="nav-label">Insights & Governance</div>
+        <a href="{{ url_for('hr_pipeline') }}" class="nav-link {% if active_page == 'pipeline' %}active{% endif %}">
+          <span class="nav-icon">📈</span> <span>Recruitment Pipeline</span>
+        </a>
+        <a href="{{ url_for('hr_analytics') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">
+          <span class="nav-icon">📊</span> <span>Recruitment Analytics</span>
+        </a>
+        <a href="{{ url_for('hr_reports') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+          <span class="nav-icon">📑</span> <span>Candidate Reports</span>
+        </a>
+        <a href="{{ url_for('hr_settings') }}" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+          <span class="nav-icon">⚙️</span> <span>HR Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('candidate_dashboard') }}" class="switch-portal-btn">
+          <span>Switch to Candidate Portal &rarr;</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-controls="appSidebar" aria-expanded="false">
+            <span class="nav-toggle-icon icon-hamburger" aria-hidden="true">&#9776;</span>
+            <span class="nav-toggle-icon icon-close" aria-hidden="true">&times;</span>
+          </button>
+          <h1 class="page-title">{% block page_title %}HR Dashboard{% endblock %}</h1>
+        </div>
+        <div class="topbar-right">
+          {% if session.get('organization_name') and not config.get('LOGIN_DISABLED') %}
+            <span class="topbar-badge">🏢 {{ session.get('organization_name') }}</span>
+          {% else %}
+            <span class="topbar-badge">🏢 Corporate Recruitment</span>
+          {% endif %}
+          <div class="user-profile-badge">
+            <div class="user-avatar">HR</div>
+            <span>Recruiter Workspace</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-container">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

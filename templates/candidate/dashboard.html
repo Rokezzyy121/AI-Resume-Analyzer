@@ -1,0 +1,133 @@
+{% extends "candidate/base_candidate.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Candidate Dashboard{% endblock %}
+{% block page_title %}Career Advancement & Skill Progress{% endblock %}
+
+{% block content %}
+{% if latest_analysis %}
+  <!-- KPI Metrics from Latest Analysis -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-left: 4px solid #2563eb;">
+      <div class="kpi-label">Latest Match Score</div>
+      <div class="kpi-value" style="color: {{ latest_analysis.match_score | score_color }};">
+        {{ latest_analysis.match_score }}%
+      </div>
+      <div class="kpi-sub">Role: {{ latest_analysis.job_title }}</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--emerald-600);">
+      <div class="kpi-label">Demonstrated Skills</div>
+      <div class="kpi-value" style="color: var(--emerald-600);">{{ latest_analysis.matched_skills|length }}</div>
+      <div class="kpi-sub">Verified in your resume</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--rose-600);">
+      <div class="kpi-label">Missing Skill Gaps</div>
+      <div class="kpi-value" style="color: var(--rose-600);">{{ latest_analysis.skill_gaps|length }}</div>
+      <div class="kpi-sub">Opportunities to upskill</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--teal-600);">
+      <div class="kpi-label">Total Analyses Saved</div>
+      <div class="kpi-value">{{ all_analyses|length }}</div>
+      <div class="kpi-sub">Evaluations in history</div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout: Latest Assessment & Learning Progress -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <!-- Left Column: Assessment Highlights -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Latest Target Evaluation: {{ latest_analysis.job_title }}</h2>
+        <a href="{{ url_for('candidate_analysis_detail', analysis_id=latest_analysis.id) }}" class="btn btn-candidate btn-sm">Full Report &rarr;</a>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom: 20px;">
+          <h4 style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 6px;">Executive Assessment:</h4>
+          <p style="font-size: 0.92rem; color: var(--slate-600); line-height: 1.6;">{{ latest_analysis.overall_summary }}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h4 style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 8px;">Verified Demonstrated Skills:</h4>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for s in latest_analysis.matched_skills %}
+              <span class="badge badge-demonstrated">✓ {{ s }}</span>
+            {% else %}
+              <span style="color: var(--slate-500); font-size: 0.88rem;">No matching skills demonstrated.</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 8px;">Recommended Next Steps:</h4>
+          <ol style="padding-left: 20px; font-size: 0.9rem; color: var(--navy-800); line-height: 1.6;">
+            {% for sug in latest_analysis.suggestions[:3] %}
+              <li style="margin-bottom: 6px;">{{ sug }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Learning Progress Summary -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Learning Roadmap Progress</h2>
+          <a href="{{ url_for('candidate_progress') }}" class="btn btn-secondary btn-sm">Track</a>
+        </div>
+        <div class="card-body">
+          {% if progress_summary.total_tracked > 0 %}
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px;">
+                <span>Completion:</span>
+                <strong>{{ progress_summary.completion_percentage }}%</strong>
+              </div>
+              <div style="height: 10px; background: #e2e8f0; border-radius: 9999px; overflow: hidden;">
+                <div style="width: {{ progress_summary.completion_percentage }}%; background: #2563eb; height: 100%;"></div>
+              </div>
+            </div>
+
+            <div style="font-size: 0.85rem; color: var(--slate-600); line-height: 1.8;">
+              <div>• Not Started: <strong>{{ progress_summary.not_started }}</strong> skill(s)</div>
+              <div>• In Progress: <strong>{{ progress_summary.in_progress }}</strong> skill(s)</div>
+              <div>• Project Completed: <strong>{{ progress_summary.project_completed }}</strong> skill(s)</div>
+              <div>• Verified Evidence: <strong>{{ progress_summary.verified_count }}</strong> skill(s)</div>
+            </div>
+
+            <a href="{{ url_for('candidate_roadmap') }}" class="btn btn-candidate btn-sm" style="width: 100%; margin-top: 18px; text-align: center;">
+              View Weekly Learning Roadmap &rarr;
+            </a>
+          {% else %}
+            <p style="color: var(--slate-500); font-size: 0.88rem;">No active skills currently tracked.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Action Card -->
+      <div class="card">
+        <div class="card-body" style="text-align: center;">
+          <h3 style="font-size: 1rem; margin-bottom: 8px;">Finished New Projects?</h3>
+          <p style="font-size: 0.82rem; color: var(--slate-500); margin-bottom: 14px;">
+            Update your resume and re-evaluate to see your match score increase!
+          </p>
+          <a href="{{ url_for('candidate_improvement') }}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            🔄 Compare Updated Resume
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <!-- Empty State when no analyses exist in DB -->
+  <div class="card" style="max-width: 640px; margin: 40px auto; text-align: center; padding: 40px 24px;">
+    <div style="font-size: 3rem; margin-bottom: 16px;">📄</div>
+    <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Welcome to Candidate Career Portal</h2>
+    <p style="color: var(--slate-600); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.6;">
+      Upload your resume and paste a target job description to get instant ATS match scoring, identify your missing skill gaps, and receive a personalized weekly learning roadmap.
+    </p>
+    <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate" style="padding: 12px 24px; font-size: 1rem;">
+      ✨ Analyze Your Resume Now &rarr;
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

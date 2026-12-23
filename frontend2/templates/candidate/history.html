@@ -1,0 +1,69 @@
+{% extends "candidate/base_candidate.html" %}
+{% from "_icons.html" import icon %}
+{% set active_page = "history" %}
+
+{% block title %}Analysis History{% endblock %}
+{% block page_title %}Resume Analysis History{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Past Resume Analyses</h2>
+      <p class="card-subtitle">Track score progression and review previous evaluations.</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <div class="search-input-wrap">
+        {{ icon('search') }}
+        <input type="text" id="tableFilter" class="form-control" placeholder="Search" style="width: 220px;" aria-label="Search analyses">
+      </div>
+      <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate btn-sm">New Analysis</a>
+    </div>
+  </div>
+
+  <div class="card-body card-body-flush">
+    {% if analyses %}
+      <div class="table-responsive">
+        <table class="data-table" id="analysesTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date (UTC)</th>
+              <th>Target Role</th>
+              <th>Resume File</th>
+              <th>Match Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in analyses %}
+              <tr>
+                <td class="mono tabular" style="color: var(--text-muted);">#{{ a.id }}</td>
+                <td class="mono tabular" style="font-size: 0.8125rem; color: var(--text-muted);">{{ a.created_at[:16] }}</td>
+                <td style="font-weight: 500;">{{ a.job_title }}</td>
+                <td class="mono" style="font-size: 0.8125rem; color: var(--text-secondary);">{{ a.resume_name }}</td>
+                <td>
+                  <span class="badge {{ a.match_score | score_badge_class }} mono tabular">{{ a.match_score }}%</span>
+                </td>
+                <td>
+                  <div style="display: flex; gap: 8px;">
+                    <a href="{{ url_for('candidate_analysis_detail', analysis_id=a.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    <a href="{{ url_for('candidate_roadmap', analysis_id=a.id) }}" class="btn btn-secondary btn-sm">Roadmap</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-mark">{{ icon('history', 'icon icon-lg') }}</div>
+        <div class="empty-state-title">No analysis history</div>
+        <p class="empty-state-desc">Submit your first resume evaluation to track score growth over time.</p>
+        <a href="{{ url_for('candidate_analyze') }}" class="btn btn-candidate">Start First Analysis</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

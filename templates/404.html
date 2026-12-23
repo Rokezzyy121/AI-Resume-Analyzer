@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Page Not Found — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="portal-select-container">
+    <div class="card" style="max-width: 540px; margin: 60px auto; text-align: center; padding: 48px 24px;">
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">🔍</div>
+      <h1 style="font-size: 1.8rem; color: var(--navy-950); margin-bottom: 8px;">Record Not Found</h1>
+      <p style="color: var(--slate-600); margin-bottom: 24px; font-size: 0.95rem;">
+        The requested candidate evaluation, page, or analysis record does not exist or has been removed.
+      </p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Select Portal</a>
+        <a href="{{ url_for('hr_dashboard') }}" class="btn btn-primary">HR Portal</a>
+        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-candidate">Candidate Portal</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

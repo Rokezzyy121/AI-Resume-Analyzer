@@ -1,0 +1,205 @@
+{
+  "python": {
+    "topics": [
+      "Data Structures",
+      "OOP & Decorators",
+      "Concurrency & Asyncio",
+      "Package Management"
+    ],
+    "resources": [
+      {
+        "name": "Official Python Tutorial",
+        "type": "Documentation",
+        "url": "https://docs.python.org/3/tutorial/",
+        "is_free": true
+      },
+      {
+        "name": "Real Python Tutorials",
+        "type": "Interactive Guides",
+        "url": "https://realpython.com/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "Automated ETL & RESTful Data Service",
+      "description": "Build an asynchronous data extraction and transformation CLI that parses CSV/JSON feeds and stores them into SQLite/PostgreSQL.",
+      "deliverable": "GitHub repository with unit tests, README, and Type annotations."
+    },
+    "duration": "2-3 weeks (15-20 hours)",
+    "resume_guidance": "Highlight architectural patterns, async libraries used, and performance improvements achieved."
+  },
+  "kubernetes": {
+    "topics": [
+      "Pods, ReplicaSets & Deployments",
+      "ConfigMaps & Secrets",
+      "Services & Ingress",
+      "StatefulSets & Storage"
+    ],
+    "resources": [
+      {
+        "name": "Kubernetes Official Tutorials",
+        "type": "Documentation",
+        "url": "https://kubernetes.io/docs/tutorials/",
+        "is_free": true
+      },
+      {
+        "name": "Kubernetes Basics (KubeAcademy)",
+        "type": "Free Course",
+        "url": "https://kube.academy/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "Multi-Tier Web App Cluster Deployment",
+      "description": "Deploy a containerized Flask API connected to a PostgreSQL database with health probes, horizontal pod autoscaling, and Ingress routing using Minikube or Kind.",
+      "deliverable": "Complete Kubernetes manifest repository (YAMLs/Kustomize) and deployment documentation."
+    },
+    "duration": "3-4 weeks (25-30 hours)",
+    "resume_guidance": "Quantify cluster scaling, zero-downtime rolling updates, and specific K8s controllers utilized."
+  },
+  "docker": {
+    "topics": [
+      "Dockerfile Multi-stage Builds",
+      "Container Networking",
+      "Docker Compose Orchestration",
+      "Security & Slim Images"
+    ],
+    "resources": [
+      {
+        "name": "Docker Official Getting Started",
+        "type": "Documentation",
+        "url": "https://docs.docker.com/get-started/",
+        "is_free": true
+      },
+      {
+        "name": "Play with Docker Labs",
+        "type": "Hands-on Sandbox",
+        "url": "https://labs.play-with-docker.com/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "Production Containerization Pipeline",
+      "description": "Containerize a full-stack Python application using multi-stage builds, non-root users, and Docker Compose with health checks.",
+      "deliverable": "Optimized Dockerfile (<150MB image) and docker-compose.yml on GitHub."
+    },
+    "duration": "1-2 weeks (10-12 hours)",
+    "resume_guidance": "Detail image size reductions, caching strategies, and multi-service compose setups."
+  },
+  "sql": {
+    "topics": [
+      "Complex Joins & Subqueries",
+      "Window Functions (RANK, ROW_NUMBER)",
+      "Indexing & Query Plans",
+      "Transactions & ACID"
+    ],
+    "resources": [
+      {
+        "name": "PostgreSQL Official Documentation",
+        "type": "Documentation",
+        "url": "https://www.postgresql.org/docs/",
+        "is_free": true
+      },
+      {
+        "name": "SQLBolt Interactive Lessons",
+        "type": "Interactive Platform",
+        "url": "https://sqlbolt.com/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "E-Commerce Business Analytics Database",
+      "description": "Design a relational schema with normalization (3NF), populate with realistic mock transactions, and write analytical queries with window functions.",
+      "deliverable": "Schema SQL scripts, indexing performance benchmarks, and analytical query reports."
+    },
+    "duration": "2 weeks (12-15 hours)",
+    "resume_guidance": "Demonstrate query optimization, execution plan analysis (EXPLAIN ANALYZE), and stored procedures."
+  },
+  "power bi": {
+    "topics": [
+      "Power Query Data Transformations",
+      "DAX Formulas & Measures",
+      "Data Modeling & Relationships",
+      "Interactive Visualizations"
+    ],
+    "resources": [
+      {
+        "name": "Microsoft Learn: Power BI Training",
+        "type": "Official Learning Path",
+        "url": "https://learn.microsoft.com/en-us/power-bi/",
+        "is_free": true
+      },
+      {
+        "name": "Enterprise DNA Free Resources",
+        "type": "Video & Articles",
+        "url": "https://enterprisedna.co/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "Executive Sales & Operations KPI Dashboard",
+      "description": "Ingest multi-source sales and inventory data, clean it via Power Query, build DAX measures for Year-over-Year growth, and publish an interactive report.",
+      "deliverable": "Interactive .pbix dashboard file and exported executive PDF summary with drill-downs."
+    },
+    "duration": "2-3 weeks (15-18 hours)",
+    "resume_guidance": "State specific KPIs modeled, time-intelligence DAX functions engineered, and decision-making impacts."
+  },
+  "aws": {
+    "topics": [
+      "IAM Policies & Roles",
+      "EC2, ECS & Serverless Lambda",
+      "S3 Storage & CloudFront",
+      "VPC Networking & Security Groups"
+    ],
+    "resources": [
+      {
+        "name": "AWS Skill Builder Free Tier",
+        "type": "Official Training",
+        "url": "https://skillbuilder.aws/",
+        "is_free": true
+      },
+      {
+        "name": "AWS Architecture Center",
+        "type": "Reference Architectures",
+        "url": "https://aws.amazon.com/architecture/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "Serverless Document Processing Pipeline",
+      "description": "Build an S3 event-triggered Lambda function that parses uploaded documents and writes metadata to DynamoDB, secured with minimal IAM policies.",
+      "deliverable": "Infrastructure as Code (Terraform or AWS SAM) and live demo video or repository."
+    },
+    "duration": "3-4 weeks (20-25 hours)",
+    "resume_guidance": "Name specific AWS services orchestrated, security principles applied, and cloud cost-saving measures."
+  },
+  "graphql": {
+    "topics": [
+      "Schema Definition Language (SDL)",
+      "Queries, Mutations & Subscriptions",
+      "Resolvers & DataLoader",
+      "Authentication & Rate Limiting"
+    ],
+    "resources": [
+      {
+        "name": "GraphQL Official Learning Guide",
+        "type": "Documentation",
+        "url": "https://graphql.org/learn/",
+        "is_free": true
+      },
+      {
+        "name": "How to GraphQL",
+        "type": "Free Full-stack Tutorial",
+        "url": "https://www.howtographql.com/",
+        "is_free": true
+      }
+    ],
+    "project": {
+      "title": "High-Performance GraphQL API Gateway",
+      "description": "Create a unified GraphQL schema resolving data from underlying REST/SQL services, utilizing DataLoader to solve the N+1 query problem.",
+      "deliverable": "Documented schema file, Postman/Apollo Studio test suite, and GitHub repo."
+    },
+    "duration": "1-2 weeks (10-14 hours)",
+    "resume_guidance": "Emphasize N+1 prevention, custom scalar types, and frontend payload optimization."
+  }
+}

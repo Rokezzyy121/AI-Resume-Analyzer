@@ -1,0 +1,156 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "candidates" %}
+
+{% block title %}Candidate Evaluation #{{ analysis.id }}{% endblock %}
+{% block page_title %}{{ analysis.candidate_name or "Candidate Evaluation" }} — {{ analysis.job_title }}{% endblock %}
+
+{% block content %}
+<!-- Top Candidate Metadata Header -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div>
+      <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-500); font-weight: 600;">
+        Candidate Evaluation Record
+      </div>
+      <h2 style="font-size: 1.6rem; color: var(--navy-950); margin: 4px 0;">
+        {{ analysis.candidate_name or "Anonymous Candidate" }}
+      </h2>
+      <div style="font-size: 0.9rem; color: var(--slate-600);">
+        Target Role: <strong>{{ analysis.job_title }}</strong> &bull; Resume: <code>{{ analysis.resume_name }}</code> &bull; Evaluated: {{ analysis.created_at }} UTC
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="text-align: right;">
+        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--slate-500); font-weight: 700;">Overall Match</div>
+        <div style="font-size: 2.2rem; font-weight: 800; color: {{ analysis.match_score | score_color }};">
+          {{ analysis.match_score }}%
+        </div>
+      </div>
+      <form action="{{ url_for('hr_candidate_delete', analysis_id=analysis.id) }}" method="POST" class="delete-form">
+        <button type="submit" class="btn btn-danger btn-sm">Delete Record</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Assessment Summaries -->
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+  <div class="kpi-card">
+    <div class="kpi-label">Executive Match Summary</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.overall_summary }}</p>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Experience Depth Alignment</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.experience_match }}</p>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Education & Prerequisite Fit</div>
+    <p style="font-size: 0.92rem; color: var(--navy-800); margin-top: 6px;">{{ analysis.education_match }}</p>
+  </div>
+</div>
+
+<!-- Matched Skills vs Missing Skills Gaps -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px;">
+  <!-- Matched Skills -->
+  <div class="card">
+    <div class="card-header" style="background: #f0fdf4;">
+      <h3 class="card-title" style="color: #166534;">Verified Matched Skills ({{ analysis.matched_skills|length }})</h3>
+      <span class="badge badge-demonstrated">Demonstrated in Resume</span>
+    </div>
+    <div class="card-body">
+      {% if analysis.matched_skills %}
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          {% for skill in analysis.matched_skills %}
+            <span style="background: #dcfce7; color: #15803d; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; border: 1px solid #bbf7d0;">
+              ✓ {{ skill }}
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--slate-500); font-size: 0.9rem;">No matching skills demonstrated in the resume.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Actionable Suggestions -->
+  <div class="card">
+    <div class="card-header" style="background: #f8fafc;">
+      <h3 class="card-title">ATS Edit & Improvement Suggestions</h3>
+      <span class="badge badge-low">{{ analysis.suggestions|length }} Actions</span>
+    </div>
+    <div class="card-body">
+      {% if analysis.suggestions %}
+        <ol style="padding-left: 20px; font-size: 0.9rem; color: var(--navy-800); line-height: 1.6;">
+          {% for s in analysis.suggestions %}
+            <li style="margin-bottom: 8px;">{{ s }}</li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p style="color: var(--slate-500); font-size: 0.9rem;">No specific edit suggestions generated.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Missing Skills & Priority Gap Table -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Missing Skills & Requirement Gaps ({{ analysis.skill_gaps|length }})</h3>
+    <span class="badge badge-high">Priority Classified</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if analysis.skill_gaps %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Resume Evidence</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gap in analysis.skill_gaps %}
+              <tr>
+                <td><strong>{{ gap.skill_name }}</strong></td>
+                <td><span style="font-size: 0.82rem; color: var(--slate-600);">{{ gap.category }}</span></td>
+                <td>{{ gap.requirement_type }}</td>
+                <td>
+                  {% if gap.status == 'Mentioned' %}
+                    <span class="badge badge-mentioned">Mentioned</span>
+                  {% else %}
+                    <span class="badge badge-not-demonstrated">Not Demonstrated</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if gap.priority == 'High' %}
+                    <span class="badge badge-high">HIGH</span>
+                  {% elif gap.priority == 'Medium' %}
+                    <span class="badge badge-medium">MEDIUM</span>
+                  {% else %}
+                    <span class="badge badge-low">LOW</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.82rem; color: var(--slate-600); max-width: 220px;">
+                  {{ gap.resume_evidence or "No supporting evidence" }}
+                </td>
+                <td style="font-size: 0.85rem; color: var(--navy-900); max-width: 260px;">
+                  {{ gap.recommendation }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 32px; text-align: center; color: var(--slate-500);">
+        Candidate demonstrated all evaluated requirements with zero skill gaps!
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

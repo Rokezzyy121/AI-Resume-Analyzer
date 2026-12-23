@@ -1,0 +1,99 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Registration — AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend2.css') }}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div style="margin-bottom: 24px;">
+      <a href="{{ url_for('home') }}" class="brand-link">
+        <span class="brand-mark">{{ icon('briefcase') }}</span>
+        <span>HR Recruitment Portal</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="workspace-chip" style="margin-bottom: 8px;">HR &amp; Talent Acquisition</div>
+        <h1>Create recruiter account</h1>
+        <p>Screen candidate resumes, audit talent gaps, and track hiring stages</p>
+      </div>
+
+      <div class="auth-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-container" style="margin-bottom: 16px;">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth_register_hr') }}" method="POST">
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full name <span class="required-mark">*</span></label>
+            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Jane Doe" required maxlength="100" value="{{ full_name or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="organization_name" class="form-label">Organization <span class="required-mark">*</span></label>
+            <input type="text" id="organization_name" name="organization_name" class="form-control" placeholder="Acme Tech Solutions" required maxlength="120" value="{{ organization_name or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Work email <span class="required-mark">*</span></label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="jane@acmetech.com" required maxlength="{{ max_email_length }}" value="{{ email or '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password <span class="required-mark">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="password" name="password" class="form-control" placeholder="Minimum {{ min_password_length }} characters" required minlength="{{ min_password_length }}">
+              <button type="button" class="password-toggle-btn" data-target="password" aria-label="Show password" aria-pressed="false">
+                {{ icon('eye') }}
+              </button>
+            </div>
+            <div class="form-text">At least {{ min_password_length }} characters containing letters and numbers.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password" class="form-label">Confirm password <span class="required-mark">*</span></label>
+            <div class="password-input-group">
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter your password" required minlength="{{ min_password_length }}">
+              <button type="button" class="password-toggle-btn" data-target="confirm_password" aria-label="Show password" aria-pressed="false">
+                {{ icon('eye') }}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">
+            <span>Create Recruiter Account</span>
+            {{ icon('arrow-right') }}
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        Already have an account? <a href="{{ url_for('auth_login') }}">Sign In</a>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm">
+        {{ icon('arrow-left') }}
+        <span>Back to Portal Gateway</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/frontend2.js') }}"></script>
+</body>
+</html>

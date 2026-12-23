@@ -1,0 +1,149 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "compare" %}
+
+{% block title %}Candidate Comparison{% endblock %}
+{% block page_title %}Side-by-Side Candidate Comparison{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Select Candidates to Compare</h2>
+      <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 2px;">Select two or more evaluated candidates to benchmark skills, match scores, and missing requirements side by side.</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <form action="{{ url_for('hr_compare') }}" method="GET" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 24px;">
+      <div style="flex: 1; min-width: 250px;">
+        <label for="c1" class="form-label">Candidate A</label>
+        <select name="c1" id="c1" class="form-control">
+          <option value="">-- Choose Candidate A --</option>
+          {% for c in all_candidates %}
+            <option value="{{ c.id }}" {% if selected_c1 and selected_c1.id == c.id %}selected{% endif %}>
+              #{{ c.id }} - {{ c.candidate_name or "Anonymous" }} ({{ c.job_title }}, {{ c.match_score }}%)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="flex: 1; min-width: 250px;">
+        <label for="c2" class="form-label">Candidate B</label>
+        <select name="c2" id="c2" class="form-control">
+          <option value="">-- Choose Candidate B --</option>
+          {% for c in all_candidates %}
+            <option value="{{ c.id }}" {% if selected_c2 and selected_c2.id == c.id %}selected{% endif %}>
+              #{{ c.id }} - {{ c.candidate_name or "Anonymous" }} ({{ c.job_title }}, {{ c.match_score }}%)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Compare Candidates</button>
+    </form>
+
+    {% if selected_c1 and selected_c2 %}
+      <!-- Comparison Benchmarking Table -->
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Comparison Metric</th>
+              <th style="width: 40%; background: #f0fdfa;">{{ selected_c1.candidate_name or "Candidate A" }} (#{{ selected_c1.id }})</th>
+              <th style="width: 40%; background: #eff6ff;">{{ selected_c2.candidate_name or "Candidate B" }} (#{{ selected_c2.id }})</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Target Job Title</strong></td>
+              <td>{{ selected_c1.job_title }}</td>
+              <td>{{ selected_c2.job_title }}</td>
+            </tr>
+            <tr>
+              <td><strong>Overall Match Score</strong></td>
+              <td>
+                <span class="score-pill {{ selected_c1.match_score | score_pill_class }}">
+                  {{ selected_c1.match_score }}%
+                </span>
+              </td>
+              <td>
+                <span class="score-pill {{ selected_c2.match_score | score_pill_class }}">
+                  {{ selected_c2.match_score }}%
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Verified Matched Skills</strong></td>
+              <td>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  {% for s in selected_c1.matched_skills %}
+                    <span class="badge badge-demonstrated">{{ s }}</span>
+                  {% else %}
+                    <span style="color: var(--slate-500); font-size: 0.85rem;">None</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  {% for s in selected_c2.matched_skills %}
+                    <span class="badge badge-demonstrated">{{ s }}</span>
+                  {% else %}
+                    <span style="color: var(--slate-500); font-size: 0.85rem;">None</span>
+                  {% endfor %}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>High-Priority Skill Gaps</strong></td>
+              <td>
+                {% set c1_high = [] %}
+                {% for g in selected_c1.skill_gaps if g.priority == 'High' %}{% set _ = c1_high.append(g.skill_name) %}{% endfor %}
+                {% if c1_high %}
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    {% for h in c1_high %}<span class="badge badge-high">{{ h }}</span>{% endfor %}
+                  </div>
+                {% else %}
+                  <span class="badge badge-demonstrated">0 High Gaps</span>
+                {% endif %}
+              </td>
+              <td>
+                {% set c2_high = [] %}
+                {% for g in selected_c2.skill_gaps if g.priority == 'High' %}{% set _ = c2_high.append(g.skill_name) %}{% endfor %}
+                {% if c2_high %}
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    {% for h in c2_high %}<span class="badge badge-high">{{ h }}</span>{% endfor %}
+                  </div>
+                {% else %}
+                  <span class="badge badge-demonstrated">0 High Gaps</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Experience Depth Fit</strong></td>
+              <td style="font-size: 0.88rem;">{{ selected_c1.experience_match }}</td>
+              <td style="font-size: 0.88rem;">{{ selected_c2.experience_match }}</td>
+            </tr>
+            <tr>
+              <td><strong>Education Alignment</strong></td>
+              <td style="font-size: 0.88rem;">{{ selected_c1.education_match }}</td>
+              <td style="font-size: 0.88rem;">{{ selected_c2.education_match }}</td>
+            </tr>
+            <tr>
+              <td><strong>Full Profile</strong></td>
+              <td><a href="{{ url_for('hr_candidate_detail', analysis_id=selected_c1.id) }}" class="btn btn-secondary btn-sm">View Full Profile</a></td>
+              <td><a href="{{ url_for('hr_candidate_detail', analysis_id=selected_c2.id) }}" class="btn btn-secondary btn-sm">View Full Profile</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% elif all_candidates|length < 2 %}
+      <div style="padding: 32px; text-align: center; color: var(--slate-500);">
+        You need at least 2 evaluated candidate resumes in the database to run side-by-side comparisons.
+      </div>
+    {% else %}
+      <div style="padding: 32px; text-align: center; color: var(--slate-500);">
+        Select Candidate A and Candidate B from the dropdowns above and click <strong>Compare Candidates</strong>.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

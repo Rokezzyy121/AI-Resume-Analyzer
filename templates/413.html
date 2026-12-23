@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>File Too Large — AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portals.css') }}">
+</head>
+<body>
+  <div class="portal-select-container">
+    <div class="card" style="max-width: 540px; margin: 60px auto; text-align: center; padding: 48px 24px;">
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">📁</div>
+      <h1 style="font-size: 1.8rem; color: var(--navy-950); margin-bottom: 8px;">Upload Limit Exceeded</h1>
+      <p style="color: var(--slate-600); margin-bottom: 24px; font-size: 0.95rem;">
+        The uploaded file exceeds the maximum allowed limit of {{ max_upload_mb }}MB. Please compress your PDF or upload a smaller resume file.
+      </p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <a href="javascript:history.back()" class="btn btn-primary">&larr; Go Back and Try Again</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

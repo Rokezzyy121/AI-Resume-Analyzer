@@ -1,0 +1,58 @@
+{% extends "hr/base_hr.html" %}
+{% set active_page = "jobs" %}
+
+{% block title %}Job Management{% endblock %}
+{% block page_title %}Job Requisitions & Active Positions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Active Job Roles in System</h2>
+      <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 2px;">
+        Positions derived from candidate evaluations and screening requisitions.
+      </p>
+    </div>
+    <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary btn-sm">+ Screen for a Job Role</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if jobs %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Job Title / Role</th>
+              <th>Candidates Evaluated</th>
+              <th>Average Candidate Match</th>
+              <th>Last Evaluation (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for j in jobs %}
+              <tr>
+                <td><strong>{{ j.job_title }}</strong></td>
+                <td><span class="badge badge-low">{{ j.candidate_count }} applicant(s)</span></td>
+                <td>
+                  <span class="score-pill {{ j.avg_match_score | score_pill_class }}">
+                    {{ j.avg_match_score }}%
+                  </span>
+                </td>
+                <td style="font-size: 0.85rem; color: var(--slate-500);">{{ j.last_analyzed }} UTC</td>
+                <td>
+                  <a href="{{ url_for('hr_candidates') }}" class="btn btn-secondary btn-sm">Filter Candidates</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 48px; text-align: center; color: var(--slate-500);">
+        <p>No job positions active in the database yet.</p>
+        <a href="{{ url_for('hr_analyze') }}" class="btn btn-primary" style="margin-top: 14px;">Evaluate First Candidate Resume &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
